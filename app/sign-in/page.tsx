@@ -30,12 +30,11 @@ export default function SignInPage() {
             Account access<span>.</span>
           </h1>
           <p className="login-intro">
-            Sign-up and sign-in are in development. In this preview you can
-            browse sample profiles and save a learning request on this device.
+            Use the local pilot to test learner, tutor, and admin workflows with generated accounts.
           </p>
           <div className="account-actions">
-            <Link className="button button-dark" href="/explore">
-              Explore sample tutors
+            <Link className="button button-dark" href="/pilot/">
+              Open the local pilot
             </Link>
             <Link className="login-explore" href="/request">
               Draft a learning request
