@@ -4,9 +4,11 @@ The first website release is a responsive Next.js and TypeScript preview for a l
 
 ## Run locally
 
+Use Node.js 20.9 or newer. Open a terminal in the extracted project folder.
+
 ```bash
 npm ci
-npm run dev
+npm run dev -- --hostname 127.0.0.1
 ```
 
 Open `http://localhost:3000`. Run `npm run build` to produce the static website in `out/`.
@@ -17,6 +19,6 @@ Open `http://localhost:3000`. Run `npm run build` to produce the static website 
 - Subject browsing and searchable illustrative tutor profiles.
 - Interactive examples for lesson prices and gross commission scenarios.
 - Learning request draft that can be saved explicitly in this browser.
-- Sign-in page design with an animated logo.
+- Account availability page with an animated logo.
 
-The tutor profiles and prices are illustrative. Sign-in is intentionally disabled until the account, guardian permission, and access control system is implemented. The preview does not take payments or publish requests. Future financial features require an approved provider arrangement.
+The tutor profiles and prices are illustrative. Requests can be saved and cleared in the current browser. The preview shows account and booking availability. Live checkout requires a payment provider.

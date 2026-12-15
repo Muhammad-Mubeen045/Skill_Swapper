@@ -2,63 +2,60 @@ import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
 import { PricingLab } from "@/components/PricingLab";
+import { SubjectMark } from "@/components/SubjectMark";
 
 const subjects = [
   {
     name: "Mathematics",
-    detail: "Make the method make sense.",
-    code: "01",
+    detail: "Algebra and calculus",
     className: "subject-maths",
   },
   {
     name: "Programming",
-    detail: "Get unstuck, then build on.",
-    code: "02",
+    detail: "Python and web basics",
     className: "subject-code",
   },
   {
     name: "English",
-    detail: "Find your words and your voice.",
-    code: "03",
+    detail: "Writing and speaking",
     className: "subject-english",
   },
   {
     name: "Science",
-    detail: "Turn a question into clarity.",
-    code: "04",
+    detail: "Physics and chemistry",
     className: "subject-science",
   },
-];
+] as const;
 
 export default function Home() {
   return (
     <>
       <SiteNav />
-      <main>
+      <main id="main-content">
         <section className="hero">
           <div className="hero-grid shell">
             <div className="hero-copy">
               <p className="eyebrow">
-                <span className="eyebrow-line" /> The right help, right when it
-                clicks
+                <span className="eyebrow-line" /> Live online tutoring in
+                Pakistan
               </p>
               <h1>
-                Learning gets
+                Find help with
                 <br />
-                <span className="hero-emphasis">better</span> together
+                <span className="hero-emphasis">one topic</span>
                 <span className="hero-period">.</span>
               </h1>
               <p className="hero-description">
-                Stuck on one topic? Meet a tutor who can explain it your way.
-                Book a focused live lesson or tell us what you need and compare
-                offers.
+                Explore how a short, one-to-one lesson could work for you.
+                Browse sample tutors, compare example prices, or draft a
+                question.
               </p>
               <div className="hero-actions">
                 <Link className="button button-accent" href="/explore">
                   Explore tutors
                 </Link>
                 <Link className="text-link" href="/request">
-                  Post a learning request <span aria-hidden="true">↗</span>
+                  Draft a learning request
                 </Link>
               </div>
               <div className="hero-meta">
@@ -66,10 +63,7 @@ export default function Home() {
                 <span>Live lessons · Pakistan</span>
               </div>
             </div>
-            <div
-              className="hero-art"
-              aria-label="An abstract graphic of two learning paths meeting at a point"
-            >
+            <div className="hero-art" aria-hidden="true">
               <div className="art-topline">
                 <span>THE LEARNING EXCHANGE</span>
                 <span>SK / SW</span>
@@ -98,15 +92,15 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="ticker" aria-label="How Skill Swapper works">
-          <div className="shell ticker-inner">
-            <span>ONE TOPIC AT A TIME</span>
-            <span className="ticker-star">✳</span>
-            <span>YOUR SCHEDULE</span>
-            <span className="ticker-star">✳</span>
-            <span>A REAL PERSON TO ASK</span>
+        <div className="preview-status">
+          <div className="shell">
+            <strong>Website preview</strong>
+            <p>
+              Explore sample tutors and save a draft on this device. Account
+              access and bookings are in development.
+            </p>
           </div>
-        </section>
+        </div>
 
         <section className="path-section shell" id="how-it-works">
           <div className="section-heading">
@@ -119,8 +113,8 @@ export default function Home() {
               <em>Your way in.</em>
             </h2>
             <p>
-              Choose the route that fits your moment. Both lead to a live
-              conversation with a tutor.
+              Start with a subject or write down the exact question you want to
+              ask.
             </p>
           </div>
           <div className="path-grid">
@@ -128,40 +122,36 @@ export default function Home() {
               <span className="path-icon" aria-hidden="true">
                 ◎
               </span>
-              <span className="path-kicker">WHEN YOU KNOW WHO YOU WANT</span>
+              <span className="path-kicker">BROWSE BY SUBJECT</span>
               <h3>
                 Find your
                 <br />
                 tutor now.
               </h3>
               <p>
-                Explore subjects, compare teaching styles and rates, then choose
-                a time that works.
+                Browse example profiles to compare subjects, teaching styles,
+                and rates.
               </p>
               <span className="path-bottom">
                 <strong>Explore tutors</strong>
-                <span aria-hidden="true">↗</span>
               </span>
             </Link>
             <Link className="path-card path-card-dark" href="/request">
               <span className="path-icon" aria-hidden="true">
                 ✳
               </span>
-              <span className="path-kicker">
-                WHEN YOUR QUESTION COMES FIRST
-              </span>
+              <span className="path-kicker">START WITH A TOPIC</span>
               <h3>
                 Tell us what
                 <br />
                 you need.
               </h3>
               <p>
-                Describe the exact topic, your goal and budget. Tutors can
-                respond with an offer.
+                Describe the topic, your goal, and budget. Save a draft to
+                revisit later.
               </p>
               <span className="path-bottom">
-                <strong>Post a request</strong>
-                <span aria-hidden="true">↗</span>
+                <strong>Draft a request</strong>
               </span>
             </Link>
           </div>
@@ -175,31 +165,23 @@ export default function Home() {
                   <span className="eyebrow-line" /> Start with a subject
                 </p>
                 <h2>
-                  A little help can
-                  <br />
-                  <em>change everything.</em>
+                  Browse by <em>subject.</em>
                 </h2>
               </div>
-              <p>
-                From the first confusing step to the final answer, get help that
-                meets you where you are.
-              </p>
+              <p>Find examples for school, college, and university.</p>
             </div>
             <div className="subject-grid">
               {subjects.map((subject) => (
                 <Link
-                  href="/explore"
+                  href={`/explore?subject=${encodeURIComponent(subject.name)}`}
                   className={`subject-card ${subject.className}`}
                   key={subject.name}
                 >
-                  <span>{subject.code} / SUBJECT</span>
+                  <SubjectMark subject={subject.name} />
                   <div>
                     <h3>{subject.name}</h3>
                     <p>{subject.detail}</p>
                   </div>
-                  <span className="subject-open" aria-hidden="true">
-                    ↗
-                  </span>
                 </Link>
               ))}
             </div>
@@ -225,27 +207,24 @@ export default function Home() {
           </div>
           <div className="trust-list">
             <div>
-              <span>01</span>
               <div>
                 <h3>Know who you’re learning with</h3>
                 <p>
-                  See a tutor’s subjects, rates and review history before
-                  choosing a lesson.
+                  Example profiles show subjects, languages, and rates. Tutor
+                  approval will be part of booking.
                 </p>
               </div>
             </div>
             <div>
-              <span>02</span>
               <div>
                 <h3>Keep the price clear</h3>
                 <p>
-                  Review the total and cancellation terms before you confirm a
-                  booking.
+                  The pricing examples explain the lesson cost and how the
+                  proposed commission is shared.
                 </p>
               </div>
             </div>
             <div>
-              <span>03</span>
               <div>
                 <h3>Make room for every learner</h3>
                 <p>
@@ -271,7 +250,7 @@ export default function Home() {
                 Explore tutors
               </Link>
               <Link className="closing-link" href="/request">
-                Post a request
+                Draft a request
               </Link>
             </div>
           </div>

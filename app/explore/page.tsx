@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
+import { SubjectMark } from "@/components/SubjectMark";
 
 const tutors = [
   {
@@ -50,7 +51,7 @@ const tutors = [
     color: "blue",
     note: "Turn equations and experiments into ideas that make sense.",
   },
-];
+] as const;
 
 const subjects = [
   "All subjects",
@@ -66,6 +67,25 @@ export default function ExplorePage() {
   const [selectedTutor, setSelectedTutor] = useState<
     (typeof tutors)[number] | null
   >(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const profileTrigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get(
+      "subject",
+    );
+    if (requested && subjects.includes(requested)) setSubject(requested);
+  }, []);
+
+  useEffect(() => {
+    if (selectedTutor && !dialog.current?.open) dialog.current?.showModal();
+  }, [selectedTutor]);
+
+  function closeDetails() {
+    setSelectedTutor(null);
+    profileTrigger.current?.focus();
+  }
+
   const filteredTutors = useMemo(
     () =>
       tutors.filter((tutor) => {
@@ -83,7 +103,7 @@ export default function ExplorePage() {
   return (
     <>
       <SiteNav />
-      <main className="inner-page">
+      <main className="inner-page" id="main-content">
         <section className="page-banner">
           <div className="shell">
             <p className="eyebrow">
@@ -95,8 +115,8 @@ export default function ExplorePage() {
               <em>kind of tutor.</em>
             </h1>
             <p>
-              Search by subject or topic. These example profiles show how tutor
-              discovery will work when verified tutors join.
+              Search by subject, topic, or language to find an example that
+              fits.
             </p>
           </div>
           <div className="banner-glyph" aria-hidden="true">
@@ -105,10 +125,9 @@ export default function ExplorePage() {
         </section>
         <section className="shell explore-content">
           <div className="preview-callout">
-            <span className="callout-marker">PREVIEW DATA</span>
+            <span className="callout-marker">DEMO PROFILES</span>
             <p>
-              The profiles and prices below are illustrative. Tutor registration
-              and booking will open in the next phase.
+              These are sample profiles and rates. Booking is in development.
             </p>
           </div>
           <div className="search-row">
@@ -121,7 +140,11 @@ export default function ExplorePage() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <div className="subject-filters" aria-label="Filter by subject">
+          <div
+            className="subject-filters"
+            role="group"
+            aria-label="Filter by subject"
+          >
             {subjects.map((item) => (
               <button
                 key={item}
@@ -136,7 +159,7 @@ export default function ExplorePage() {
           </div>
           <div className="results-line">
             <h2>Example tutor profiles</h2>
-            <span>{filteredTutors.length} shown</span>
+            <span role="status">{filteredTutors.length} shown</span>
           </div>
           {filteredTutors.length ? (
             <div className="tutor-grid">
@@ -150,7 +173,10 @@ export default function ExplorePage() {
                     <span>✳</span>
                   </div>
                   <div className="tutor-content">
-                    <span className="tutor-subject">{tutor.subject}</span>
+                    <span className="tutor-subject">
+                      <SubjectMark subject={tutor.subject} />
+                      {tutor.subject}
+                    </span>
                     <h3>{tutor.name}</h3>
                     <p className="tutor-focus">{tutor.focus}</p>
                     <p className="tutor-note">“{tutor.note}”</p>
@@ -163,7 +189,13 @@ export default function ExplorePage() {
                         <small>Example / 30 min</small>
                         <strong>PKR {tutor.rate}</strong>
                       </div>
-                      <button onClick={() => setSelectedTutor(tutor)}>
+                      <button
+                        aria-label={`View details for ${tutor.name}`}
+                        onClick={(event) => {
+                          profileTrigger.current = event.currentTarget;
+                          setSelectedTutor(tutor);
+                        }}
+                      >
                         View details
                       </button>
                     </div>
@@ -199,60 +231,73 @@ export default function ExplorePage() {
         </section>
       </main>
       {selectedTutor && (
-        <div className="modal-backdrop" onClick={() => setSelectedTutor(null)}>
-          <section
-            className="tutor-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-heading"
-            onClick={(event) => event.stopPropagation()}
+        <dialog
+          ref={dialog}
+          className="tutor-modal"
+          aria-labelledby="modal-heading"
+          onClose={closeDetails}
+          onClick={(event) => {
+            if (event.target !== event.currentTarget) return;
+            const bounds = event.currentTarget.getBoundingClientRect();
+            if (
+              event.clientX < bounds.left ||
+              event.clientX > bounds.right ||
+              event.clientY < bounds.top ||
+              event.clientY > bounds.bottom
+            ) {
+              event.currentTarget.close();
+            }
+          }}
+        >
+          <button
+            className="modal-close"
+            aria-label="Close details"
+            onClick={() => dialog.current?.close()}
           >
-            <button
-              className="modal-close"
-              aria-label="Close details"
-              onClick={() => setSelectedTutor(null)}
-            >
-              ×
-            </button>
-            <div
-              className={`tutor-avatar avatar-${selectedTutor.color}`}
-              aria-hidden="true"
-            >
-              {selectedTutor.initials}
-              <span>✳</span>
+            ×
+          </button>
+          <div
+            className={`tutor-avatar avatar-${selectedTutor.color}`}
+            aria-hidden="true"
+          >
+            {selectedTutor.initials}
+            <span>✳</span>
+          </div>
+          <span className="tutor-subject">
+            <SubjectMark subject={selectedTutor.subject} />
+            Example tutor profile · {selectedTutor.subject}
+          </span>
+          <h2 id="modal-heading">{selectedTutor.name}</h2>
+          <p>{selectedTutor.note}</p>
+          <dl>
+            <div>
+              <dt>Focus</dt>
+              <dd>{selectedTutor.focus}</dd>
             </div>
-            <span className="tutor-subject">
-              Example tutor profile · {selectedTutor.subject}
-            </span>
-            <h2 id="modal-heading">{selectedTutor.name}</h2>
-            <p>{selectedTutor.note}</p>
-            <dl>
-              <div>
-                <dt>Focus</dt>
-                <dd>{selectedTutor.focus}</dd>
-              </div>
-              <div>
-                <dt>Levels</dt>
-                <dd>{selectedTutor.level}</dd>
-              </div>
-              <div>
-                <dt>Language</dt>
-                <dd>{selectedTutor.language}</dd>
-              </div>
-              <div>
-                <dt>Example price</dt>
-                <dd>PKR {selectedTutor.rate} / 30 min</dd>
-              </div>
-            </dl>
-            <div className="modal-note">
-              Bookings will become available after tutor verification, account
-              security and payments are connected.
+            <div>
+              <dt>Levels</dt>
+              <dd>{selectedTutor.level}</dd>
             </div>
-            <Link className="button button-dark" href="/request">
-              Draft your question
-            </Link>
-          </section>
-        </div>
+            <div>
+              <dt>Language</dt>
+              <dd>{selectedTutor.language}</dd>
+            </div>
+            <div>
+              <dt>Example price</dt>
+              <dd>PKR {selectedTutor.rate} / 30 min</dd>
+            </div>
+          </dl>
+          <div className="modal-note">
+            This is a sample profile. You can use the subject to start a
+            practice draft.
+          </div>
+          <Link
+            className="button button-dark"
+            href={`/request?subject=${encodeURIComponent(selectedTutor.subject)}`}
+          >
+            Draft your question
+          </Link>
+        </dialog>
       )}
       <Footer />
     </>

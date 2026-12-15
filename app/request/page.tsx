@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
@@ -25,46 +25,126 @@ const emptyDraft: RequestDraft = {
   budget: "",
 };
 
+const draftKey = "skill-swapper-request-draft";
+const subjects = ["Mathematics", "Programming", "English", "Science", "Other"];
+const levels = ["School", "College", "University"];
+const durations = ["15 minutes", "30 minutes", "60 minutes"];
+const languages = ["Urdu or English", "Urdu", "English"];
+
+function readDraft(value: string): RequestDraft | null {
+  let data: Partial<RequestDraft> | null;
+  try {
+    data = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+
+  const text = (field: unknown, limit: number) =>
+    typeof field === "string" ? field.slice(0, limit) : "";
+  const choice = (
+    field: string | undefined,
+    options: string[],
+    fallback = "",
+  ) => (field && options.includes(field) ? field : fallback);
+
+  const budget = typeof data.budget === "string" ? Number(data.budget) : NaN;
+
+  return {
+    subject: choice(data.subject, subjects),
+    level: choice(data.level, levels),
+    topic: text(data.topic, 100),
+    goal: text(data.goal, 600),
+    duration: choice(data.duration, durations, emptyDraft.duration),
+    language: choice(data.language, languages, emptyDraft.language),
+    budget:
+      Number.isInteger(budget) && budget >= 1 && budget <= 100000
+        ? String(budget)
+        : "",
+  };
+}
+
 export default function RequestPage() {
   const [draft, setDraft] = useState<RequestDraft>(emptyDraft);
-  const [saved, setSaved] = useState(false);
-  const [storageAvailable, setStorageAvailable] = useState(true);
+  const [hasSavedDraft, setHasSavedDraft] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem("skill-swapper-request-draft");
-      if (stored) {
-        const parsed = JSON.parse(stored) as Partial<RequestDraft>;
-        setDraft({ ...emptyDraft, ...parsed });
-        setSaved(true);
+      const stored = window.localStorage.getItem(draftKey);
+      const existing = stored && readDraft(stored);
+      if (existing) {
+        setDraft(existing);
+        setHasSavedDraft(true);
+        setMessage("Saved draft loaded from this browser.");
+        return;
+      }
+      if (stored)
+        setMessage(
+          "The previous draft could not be read. You can save a new one.",
+        );
+      const subject = new URLSearchParams(window.location.search).get(
+        "subject",
+      );
+      if (subject && subjects.includes(subject)) {
+        setDraft((current) => ({ ...current, subject }));
       }
     } catch {
-      setStorageAvailable(false);
+      setMessage("This browser is blocking draft storage.");
     }
   }, []);
 
   function update(field: keyof RequestDraft, value: string) {
     setDraft((current) => ({ ...current, [field]: value }));
-    setSaved(false);
+    setMessage(hasSavedDraft ? "Unsaved changes." : "");
   }
 
-  function saveDraft() {
-    try {
-      window.localStorage.setItem(
-        "skill-swapper-request-draft",
-        JSON.stringify(draft),
+  function saveDraft(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (
+      !draft.subject &&
+      !draft.level &&
+      !draft.topic.trim() &&
+      !draft.goal.trim() &&
+      !draft.budget
+    ) {
+      setMessage(
+        "Add a subject, topic, learning goal, level, or budget before saving.",
       );
-      setSaved(true);
-      setStorageAvailable(true);
+      return;
+    }
+
+    try {
+      const savedDraft = {
+        ...draft,
+        budget: draft.budget ? String(Number(draft.budget)) : "",
+      };
+      window.localStorage.setItem(draftKey, JSON.stringify(savedDraft));
+      setDraft(savedDraft);
+      setHasSavedDraft(true);
+      setMessage("Draft saved in this browser.");
     } catch {
-      setStorageAvailable(false);
+      setMessage(
+        "The draft could not be saved. Your notes are still visible on this page.",
+      );
+    }
+  }
+
+  function clearDraft() {
+    try {
+      window.localStorage.removeItem(draftKey);
+      setHasSavedDraft(false);
+      setDraft(emptyDraft);
+      setMessage("Draft cleared from this browser.");
+    } catch {
+      setMessage("The saved draft could not be cleared.");
     }
   }
 
   return (
     <>
       <SiteNav />
-      <main className="inner-page">
+      <main className="inner-page" id="main-content">
         <section className="page-banner request-banner">
           <div className="shell">
             <p className="eyebrow">
@@ -85,7 +165,7 @@ export default function RequestPage() {
           </div>
         </section>
         <section className="shell request-layout">
-          <div className="request-form">
+          <form className="request-form" onSubmit={saveDraft}>
             <div className="form-heading">
               <span>YOUR LEARNING REQUEST</span>
               <p>Describe one topic you want help with.</p>
@@ -98,11 +178,9 @@ export default function RequestPage() {
                   onChange={(event) => update("subject", event.target.value)}
                 >
                   <option value="">Choose a subject</option>
-                  <option>Mathematics</option>
-                  <option>Programming</option>
-                  <option>English</option>
-                  <option>Science</option>
-                  <option>Other</option>
+                  {subjects.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
                 </select>
               </label>
               <label>
@@ -112,9 +190,9 @@ export default function RequestPage() {
                   onChange={(event) => update("level", event.target.value)}
                 >
                   <option value="">Choose a level</option>
-                  <option>School</option>
-                  <option>College</option>
-                  <option>University</option>
+                  {levels.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
                 </select>
               </label>
             </div>
@@ -144,9 +222,9 @@ export default function RequestPage() {
                   value={draft.duration}
                   onChange={(event) => update("duration", event.target.value)}
                 >
-                  <option>15 minutes</option>
-                  <option>30 minutes</option>
-                  <option>60 minutes</option>
+                  {durations.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
                 </select>
               </label>
               <label>
@@ -155,9 +233,9 @@ export default function RequestPage() {
                   value={draft.language}
                   onChange={(event) => update("language", event.target.value)}
                 >
-                  <option>Urdu or English</option>
-                  <option>Urdu</option>
-                  <option>English</option>
+                  {languages.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
                 </select>
               </label>
             </div>
@@ -168,32 +246,34 @@ export default function RequestPage() {
                 type="number"
                 min="1"
                 max="100000"
+                step="1"
                 value={draft.budget}
                 onChange={(event) => update("budget", event.target.value)}
                 placeholder="For example, 300"
               />
             </label>
             <div className="request-actions">
-              <button
-                className="button button-dark"
-                type="button"
-                onClick={saveDraft}
-              >
-                Save draft on this device
-              </button>
-              <span role="status">
-                {saved
-                  ? "Draft saved in this browser."
-                  : !storageAvailable
-                    ? "Browser storage is unavailable. Your draft is visible until you leave this page."
-                    : ""}
-              </span>
+              <div className="draft-buttons">
+                <button className="button button-dark" type="submit">
+                  Save draft on this device
+                </button>
+                {hasSavedDraft && (
+                  <button
+                    className="text-link clear-draft"
+                    type="button"
+                    onClick={clearDraft}
+                  >
+                    Clear saved draft
+                  </button>
+                )}
+              </div>
+              <span role="status">{message}</span>
               <small>
                 On a shared device, someone else using this browser can see a
                 saved draft.
               </small>
             </div>
-          </div>
+          </form>
           <aside className="draft-preview">
             <div className="draft-preview-head">
               <span>YOUR DRAFT</span>
@@ -229,9 +309,7 @@ export default function RequestPage() {
               This draft stays in this browser. Request publishing will open
               when secure accounts and tutor matching are connected.
             </div>
-            <Link href="/explore">
-              Explore sample tutors <span aria-hidden="true">↗</span>
-            </Link>
+            <Link href="/explore">Explore sample tutors</Link>
           </aside>
         </section>
       </main>

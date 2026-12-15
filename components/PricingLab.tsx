@@ -9,11 +9,15 @@ const sessions = [
 ];
 
 const monthlySessions = [50, 100, 300, 500];
+const commissionPercent = 15;
+const formatAmount = new Intl.NumberFormat("en-PK", {
+  maximumFractionDigits: 2,
+});
 
 export function PricingLab() {
   const [selected, setSelected] = useState(1);
   const session = sessions[selected];
-  const commission = Math.round(session.amount * 0.15);
+  const commission = (session.amount * commissionPercent) / 100;
 
   return (
     <section className="pricing-section" id="pricing">
@@ -47,13 +51,25 @@ export function PricingLab() {
               </button>
             ))}
           </div>
-          <div className="price-statement">
-            <span>Example lesson price</span>
-            <strong>PKR {session.amount}</strong>
-          </div>
-          <div className="price-statement secondary">
-            <span>Platform commission at 15%</span>
-            <strong>PKR {commission}</strong>
+          <div
+            className="price-breakdown"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div className="price-statement">
+              <span>Example lesson price</span>
+              <strong>PKR {formatAmount.format(session.amount)}</strong>
+            </div>
+            <div className="price-statement secondary">
+              <span>Platform commission at {commissionPercent}%</span>
+              <strong>PKR {formatAmount.format(commission)}</strong>
+            </div>
+            <div className="price-statement secondary">
+              <span>Tutor share before fees</span>
+              <strong>
+                PKR {formatAmount.format(session.amount - commission)}
+              </strong>
+            </div>
           </div>
           <p className="pricing-note">
             Illustrative prices. Actual tutor rates and the full checkout total
@@ -63,20 +79,20 @@ export function PricingLab() {
         <div className="data-panel">
           <div className="data-panel-head">
             <span>PRICE EXPLORER</span>
-            <span>01 / 02</span>
           </div>
           <div className="chart-title">Example cost by lesson length</div>
           <div
             className="bar-chart"
-            role="img"
-            aria-label="Example lesson prices: 15 minutes PKR 150, 30 minutes PKR 250, 60 minutes PKR 450"
+            role="group"
+            aria-label="Interactive lesson prices"
           >
             {sessions.map((option, index) => (
               <button
                 key={option.minutes}
                 className={`bar-column ${selected === index ? "bar-column-selected" : ""}`}
                 onClick={() => setSelected(index)}
-                aria-label={`${option.minutes} minute example: PKR ${option.amount}`}
+                aria-label={`${option.minutes} minute example, PKR ${option.amount}`}
+                aria-pressed={selected === index}
               >
                 <span className="bar-value">{option.amount}</span>
                 <span className="bar-track">
@@ -95,33 +111,38 @@ export function PricingLab() {
           </div>
         </div>
       </div>
-      <div className="shell model-strip">
-        <div className="model-intro">
-          <span>THE BUSINESS MODEL</span>
-          <p>What 15% commission could produce at different booking volumes.</p>
+      <details className="shell model-details">
+        <summary>Explore platform commission examples</summary>
+        <div className="model-strip">
+          <div className="model-intro">
+            <span>THE BUSINESS MODEL</span>
+            <p>
+              What 15% commission could produce at different booking volumes.
+            </p>
+          </div>
+          <div
+            className="model-bars"
+            role="img"
+            aria-label="Gross commission examples at PKR 250 per lesson: 50 lessons PKR 1,875; 100 lessons PKR 3,750; 300 lessons PKR 11,250; 500 lessons PKR 18,750"
+          >
+            {monthlySessions.map((count) => (
+              <div className="model-item" key={count}>
+                <span className="model-value">
+                  {formatAmount.format((count * 250 * commissionPercent) / 100)}
+                </span>
+                <span className="model-track">
+                  <span style={{ width: `${(count / 500) * 100}%` }} />
+                </span>
+                <span className="model-label">{count} lessons</span>
+              </div>
+            ))}
+          </div>
+          <p className="model-disclaimer">
+            Planning scenarios in PKR, based on a PKR 250 average lesson. Gross
+            commission excludes costs and is not a forecast.
+          </p>
         </div>
-        <div
-          className="model-bars"
-          role="img"
-          aria-label="Gross commission examples at PKR 250 per lesson: 50 lessons PKR 1,875; 100 lessons PKR 3,750; 300 lessons PKR 11,250; 500 lessons PKR 18,750"
-        >
-          {monthlySessions.map((count) => (
-            <div className="model-item" key={count}>
-              <span className="model-value">
-                {(count * 250 * 0.15).toLocaleString("en-PK")}
-              </span>
-              <span className="model-track">
-                <span style={{ width: `${(count / 500) * 100}%` }} />
-              </span>
-              <span className="model-label">{count} lessons</span>
-            </div>
-          ))}
-        </div>
-        <p className="model-disclaimer">
-          Planning scenarios in PKR, based on a PKR 250 average lesson. Gross
-          commission excludes costs and is not a forecast.
-        </p>
-      </div>
+      </details>
     </section>
   );
 }

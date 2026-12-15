@@ -7,12 +7,12 @@ export function Footer() {
       <div className="shell footer-main">
         <div>
           <Brand light />
-          <p>One topic. The right person. A better way forward.</p>
+          <p>Online tutoring for school, college, and university.</p>
         </div>
         <div className="footer-links">
           <Link href="/explore">Explore tutors</Link>
-          <Link href="/request">Post a request</Link>
-          <Link href="/sign-in">Sign in</Link>
+          <Link href="/request">Draft a request</Link>
+          <Link href="/sign-in">Account access</Link>
         </div>
       </div>
       <div className="shell footer-bottom">
