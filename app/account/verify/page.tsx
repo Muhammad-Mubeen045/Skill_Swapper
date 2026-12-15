@@ -14,7 +14,9 @@ export const metadata: Metadata = {
 };
 
 const notices: Record<string, string> = {
+  "code-format": "Enter all six digits from the latest email.",
   "invalid-code": "That code is incorrect, expired, or already used. Enter your latest code or request a new one.",
+  "verification-failed": "We couldn’t complete verification. Try again shortly.",
   "too-many-attempts": "Too many attempts. Wait a few minutes before trying again.",
   wait: "Please wait at least one minute between code requests.",
 };

@@ -59,14 +59,26 @@ export async function verifyEmailCode(form: FormData) {
   const pending = await pendingEmailCode();
   if (!pending) redirect("/sign-in/?method=code");
   const token = field(form, "code");
-  if (!/^\d{6}$/.test(token)) redirect("/account/verify/?notice=invalid-code");
+  if (!/^\d{6}$/.test(token)) redirect("/account/verify/?notice=code-format");
 
   const client = await accountClient(true);
   const { data, error } = await client.auth.verifyOtp({ email: pending.email, token, type: "email" });
-  if (error?.status === 429) redirect("/account/verify/?notice=too-many-attempts");
-  if (error || !data.session || !data.user?.email_confirmed_at) {
+  if (error) {
+    if (process.env.NODE_ENV === "development") {
+      console.warn("Skill Swapper email verification failed", { status: error.status, code: error.code });
+    }
+    if (error.status === 429) redirect("/account/verify/?notice=too-many-attempts");
+    if (error.code === "otp_expired" || (!error.code && error.status === 403)) {
+      redirect("/account/verify/?notice=invalid-code");
+    }
+    redirect("/account/verify/?notice=verification-failed");
+  }
+  if (!data.session || !data.user?.email_confirmed_at) {
     if (data.session) await client.auth.signOut({ scope: "local" });
-    redirect("/account/verify/?notice=invalid-code");
+    if (process.env.NODE_ENV === "development") {
+      console.warn("Skill Swapper email verification returned without a confirmed session");
+    }
+    redirect("/account/verify/?notice=verification-failed");
   }
   await clearEmailCode();
   await clearRecovery();
