@@ -34,10 +34,13 @@ async function checkLocalRoutes(origin) {
 
   const [signIn, ...protectedPages] = responses;
   const html = await signIn.text();
+  if (signIn.ok && (/\bname=["']adult["']/i.test(html) || /\b18 or older\b/i.test(html))) {
+    throw new Error("The server is showing the old signup form with the age checkbox. Stop the old server, pull GitHub main, and restart from that clone.");
+  }
   if (!signIn.ok || !html.includes("Send verification code")) {
     throw new Error("Local sign-in did not show email signup. Restart the updated app and check .env.local.");
   }
-  console.log("PASS local sign-in shows the email signup form.");
+  console.log("PASS local sign-in shows email-code signup with no age requirement.");
 
   for (const [index, response] of protectedPages.entries()) {
     const location = response.headers.get("location");
@@ -59,8 +62,8 @@ try {
   if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(config.origin).hostname)) {
     throw new Error("Use the loopback origin of your local Skill Swapper server for this check.");
   }
-  await checkProvider(config);
   await checkLocalRoutes(config.origin);
+  await checkProvider(config);
   console.log("Ready to test a real signup code. This check does not send an email.");
 } catch (error) {
   console.error(`FAIL ${error.message}`);

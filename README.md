@@ -44,6 +44,14 @@ The local demo uses `setup:local`. To test learner and tutor accounts, connect a
 
 On `/sign-in/`, **Sign in** and **Create an account** indicate that the app has accepted the four settings. If you see **Open the local pilot**, make sure you saved all four values in the repository’s `.env.local` and restarted the dev server. Check the variable names against `.env.example` and remove any `NEXT_PUBLIC_` prefixes from the two Supabase names.
 
+If the signup form still shows an age checkbox, that browser is reaching an older build. Stop the server with Ctrl+C in its terminal. From your Git clone, switch to `main` and restart after pulling the update.
+
+```bash
+git switch main && git pull --ff-only && npm ci && npm run dev -- --port 3000
+```
+
+Open [the local sign-in page](http://localhost:3000/sign-in/). The signup form asks for an account type and email, then offers **Send verification code**. Run `npm run check:auth` from a second terminal to verify the form being served at `SKILL_SWAPPER_ORIGIN`.
+
 **Confirm sign up** and **Magic link or OTP** templates
 
 ```html
