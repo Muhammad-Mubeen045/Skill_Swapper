@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
+    "check:auth": "node --experimental-strip-types scripts/check-auth.mjs",
     "setup:local": "node scripts/setup-local.mjs"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "react-dom": "19.1.1"
   },
   "devDependencies": {
+    "@next/env": "16.5.1",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
