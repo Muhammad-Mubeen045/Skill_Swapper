@@ -9,6 +9,7 @@ import {
 import { promisify } from "node:util";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { accountConfig } from "./accounts/config";
 import { logActivity, pilotDb, transaction, type Role } from "./pilot-db";
 
 export const roles = ["learner", "tutor", "admin"] as const;
@@ -23,6 +24,7 @@ const lifetimeSeconds = 8 * 60 * 60;
 const derive = promisify(scrypt);
 
 export async function requireLocalHost() {
+  if (accountConfig()?.secure) notFound();
   const host = (await headers()).get("host");
   if (!host || !/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host)) notFound();
 }

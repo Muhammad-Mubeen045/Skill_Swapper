@@ -31,3 +31,45 @@ This pilot uses one generated test account per role and sample bookings. The SQL
 | Operations | Add a staging environment, HTTPS, error alerts, backups and restore tests, privacy and refund policies, and named support coverage before opening a paid pilot. |
 
 For a low-cost start, run the full workflow locally and run an invite-only free pilot after real accounts and safeguarding are ready. Evaluate provider-approved Raast merchant payments first and compare JazzCash or easypaisa merchant checkout quotes. Ask each provider for setup and monthly fees, per-payment and fixed fees and tax, refund terms, settlement timing, and permissions and pricing for paying independent tutors. Introduce discounts through checkout codes while the team evaluates prepaid storage with a regulated provider.
+
+## Connect real accounts on localhost
+
+The local demo uses `setup:local`. To test real adult learner and tutor accounts, connect a separate Supabase development project. Use test users and sample data.
+
+1. Create a Free Supabase project. In its SQL Editor, run the migration in `supabase/migrations/202612150001_marketplace_accounts.sql` once. Use a fresh development project so the identity and onboarding rules start from a known state.
+2. Add the four variables from `.env.example` to your existing `.env.local`, preserving the local pilot entries if present. Set the Supabase Project URL and **publishable** key. Generate a private recovery secret with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Use the exact localhost origin and port you open in your browser.
+3. In Supabase Auth, keep **Confirm email** enabled and set Site URL to your exact app origin. Add that origin's `/account/reset/` URL to Redirect URLs. In the email templates update the confirmation and reset links as shown below. To send to external testers, configure a custom SMTP sender first. The default hosted email service only sends to project team addresses.
+4. Restart with `npm run dev`. Create and verify a learner account at `/sign-in/`, then sign in as that account. Repeat with a second test email as a tutor to exercise applications. Save a request with the learner account and confirm that it stays private to that account.
+
+**Confirm signup link**
+
+```html
+<a href="{{ .SiteURL }}/account/confirm/?type=email&amp;token_hash={{ .TokenHash }}">Confirm email</a>
+```
+
+**Reset password link**
+
+```html
+<a href="{{ .SiteURL }}/account/confirm/?type=recovery&amp;token_hash={{ .TokenHash }}">Reset password</a>
+```
+
+### Give yourself administrator access
+
+After verifying the email for your own test account, copy its user ID from **Authentication → Users** in Supabase. Run the following in the SQL Editor with that exact user ID.
+
+```sql
+insert into public.marketplace_admins (user_id)
+values ('YOUR_VERIFIED_USER_UUID')
+on conflict do nothing;
+```
+
+Visit `/takeoveradmin/` while signed in as that account. Complete the authenticator setup when asked, then review the submitted tutor application. Administrator membership and MFA are checked in the database when viewing the sensitive queue or recording a decision. The existing demo dashboard and simulated payments remain accessible in the local mode when account configuration is omitted.
+
+### Public launch sequence
+
+- **Verify on staging first.** Use a server-capable Next.js host and HTTPS. Set the deployed origin and the Auth Site URL to the staging address. Verify confirmation, reset, cross-account isolation, admin MFA, and deprovisioning using real delivery to test inboxes.
+- **Complete real lesson operations.** Tutor availability, offers, slot reservations, lesson joining, completion, and reports and reviews linked to real bookings still need production data flows. The existing simulated workflow is for local testing.
+- **Keep the first real pilot for invited adults.** Configure access limits at the staging host. Add verified guardian permissions, reporting escalation, and child privacy handling before accepting minors. Set up support ownership and test backups and recovery before accepting real learner data.
+- **Enable paid checkout after merchant approval.** Pilot lessons can be free. For paid sessions, pick a provider after confirming marketplace collection and tutor settlement, then test verified payments, duplicates, refunds, and disputes in its sandbox. A prepaid wallet is a separate phase.
+
+Local build command: `npm run build`. The existing hosted mock preview does not validate these server-backed account flows.

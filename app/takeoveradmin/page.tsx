@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { accountConfig } from "@/lib/accounts/config";
+import { MarketplaceAdmin } from "./MarketplaceAdmin";
 import { PilotLayout } from "@/components/PilotLayout";
 import { moderateReport, moderateReview, reviewFlag } from "@/app/pilot/actions";
 import { currentRole } from "@/lib/pilot-auth";
@@ -23,6 +25,9 @@ const messages: Record<string, string> = {
 export default async function AdminPage({ searchParams }: {
   searchParams: Promise<{ notice?: string }>;
 }) {
+  const { notice } = await searchParams;
+  if (accountConfig()) return <MarketplaceAdmin notice={notice} />;
+
   const role = await currentRole();
   if (role !== "admin") redirect("/pilot/?notice=admin-required");
   const db = pilotDb();
@@ -37,7 +42,6 @@ export default async function AdminPage({ searchParams }: {
   `).all() as Flag[];
   const bookings = db.prepare("SELECT * FROM bookings ORDER BY id").all() as Booking[];
   const events = db.prepare("SELECT * FROM activity ORDER BY id DESC LIMIT 100").all() as Activity[];
-  const notice = (await searchParams).notice;
   const message = notice && Object.hasOwn(messages, notice) ? messages[notice] : "";
   const metrics = [
     { id: "reports", label: "Active reports", count: reports.filter((report) => report.status !== "Resolved").length },
