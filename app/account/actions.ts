@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { accountConfig } from "@/lib/accounts/config";
+import { clearEmailCode, pendingEmailCode, registrationRole, rememberEmailCode, validEmail } from "@/lib/accounts/email-code";
 import { clearRecovery, issueRecovery, validRecovery } from "@/lib/accounts/recovery";
 import { accountClient, requireAccount, requireMarketplaceAdmin } from "@/lib/accounts/server";
 
@@ -16,32 +17,60 @@ function passwordField(form: FormData) {
   return typeof value === "string" ? value : "";
 }
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const uuidPattern = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
-const validEmail = (email: string) => email.length <= 254 && emailPattern.test(email);
 const validPassword = (password: string) => password.length >= 12 && Buffer.byteLength(password) <= 72;
 
-export async function registerAccount(form: FormData) {
-  const email = field(form, "email");
-  const password = passwordField(form);
-  const role = field(form, "role");
-  if (!validEmail(email) || !validPassword(password) ||
-      !["learner", "tutor"].includes(role) || form.get("adult") !== "yes") {
-    redirect("/sign-in/?notice=invalid-signup#register");
+async function sendEmailCode(email: string, role?: ReturnType<typeof registrationRole>) {
+  const pending = await pendingEmailCode();
+  const requestedAt = Date.now();
+  if (pending?.email === email && requestedAt - pending.requestedAt < 60_000) {
+    redirect("/account/verify/?notice=wait");
   }
+  const client = await accountClient(true);
+  // Use the same response for every address. Supabase logs provide delivery details.
+  await client.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: Boolean(role), data: role ? { account_role: role } : undefined },
+  });
+  await rememberEmailCode(email, role, requestedAt);
+  redirect("/account/verify/?notice=sent");
+}
+
+export async function registerAccount(form: FormData) {
+  const email = field(form, "email").toLowerCase();
+  const role = registrationRole(form.get("role"));
+  if (!validEmail(email) || !role) redirect("/sign-in/?notice=invalid-signup#register");
+  await sendEmailCode(email, role);
+}
+
+export async function requestSignInCode(form: FormData) {
+  const email = field(form, "email").toLowerCase();
+  if (!validEmail(email)) redirect("/sign-in/?method=code&notice=invalid-email");
+  await sendEmailCode(email);
+}
+
+export async function resendEmailCode() {
+  const pending = await pendingEmailCode();
+  if (!pending) redirect("/sign-in/?method=code");
+  await sendEmailCode(pending.email, pending.role);
+}
+
+export async function verifyEmailCode(form: FormData) {
+  const pending = await pendingEmailCode();
+  if (!pending) redirect("/sign-in/?method=code");
+  const token = field(form, "code");
+  if (!/^\d{6}$/.test(token)) redirect("/account/verify/?notice=invalid-code");
 
   const client = await accountClient(true);
-  const { data, error } = await client.auth.signUp({
-    email,
-    password,
-    options: { data: { account_role: role, adult_attested: true } },
-  });
-  if (data.session) {
-    await client.auth.signOut({ scope: "local" });
-    redirect("/sign-in/?notice=setup-error");
+  const { data, error } = await client.auth.verifyOtp({ email: pending.email, token, type: "email" });
+  if (error?.status === 429) redirect("/account/verify/?notice=too-many-attempts");
+  if (error || !data.session || !data.user?.email_confirmed_at) {
+    if (data.session) await client.auth.signOut({ scope: "local" });
+    redirect("/account/verify/?notice=invalid-code");
   }
-  if (error && error.code !== "user_already_exists") redirect("/sign-in/?notice=signup-error#register");
-  redirect("/sign-in/?notice=check-email");
+  await clearEmailCode();
+  await clearRecovery();
+  redirect("/account/?notice=email-confirmed");
 }
 
 export async function signInAccount(form: FormData) {
@@ -51,8 +80,13 @@ export async function signInAccount(form: FormData) {
     redirect("/sign-in/?notice=sign-in-failed");
   }
   const client = await accountClient(true);
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) redirect("/sign-in/?notice=sign-in-failed");
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error?.status === 429) redirect("/sign-in/?notice=too-many-attempts");
+  if (error || !data.session || !data.user?.email_confirmed_at) {
+    if (data.session) await client.auth.signOut({ scope: "local" });
+    redirect("/sign-in/?notice=sign-in-failed");
+  }
+  await clearEmailCode();
   await clearRecovery();
   redirect("/account/");
 }
@@ -60,6 +94,7 @@ export async function signInAccount(form: FormData) {
 export async function signOutAccount() {
   const client = await accountClient(true);
   await client.auth.signOut({ scope: "local" });
+  await clearEmailCode();
   await clearRecovery();
   redirect("/sign-in/");
 }

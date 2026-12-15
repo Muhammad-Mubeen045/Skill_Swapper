@@ -29,11 +29,10 @@ export default async function AccountPage({ searchParams }: {
   const { notice } = await searchParams;
   const message = notice && Object.hasOwn(notices, notice) ? notices[notice] : null;
   const [profile, admin] = await Promise.all([
-    client.from("marketplace_profiles").select("role,adult_confirmed_at").eq("id", user.id).maybeSingle(),
+    client.from("marketplace_profiles").select("role").eq("id", user.id).maybeSingle(),
     client.rpc("is_marketplace_admin"),
   ]);
   const role = profile.data?.role;
-  const ready = Boolean(profile.data?.adult_confirmed_at);
 
   const [requests, application] = await Promise.all([
     role === "learner"
@@ -49,27 +48,24 @@ export default async function AccountPage({ searchParams }: {
     <AccountShell title="Your Skill Swapper account" description={user.email ?? "Verified account"}>
       {message && <p className="pilot-notice" role="status">{message}</p>}
       {admin.data === true && <Link className="button button-dark" href="/takeoveradmin/">Open admin dashboard</Link>}
-      {(profile.error || requests.error || application.error) && (
+      {(!role || requests.error || application.error) && (
         <p className="pilot-notice" role="alert">Your account data could not be loaded. Check the database setup and try again.</p>
       )}
-      {!ready && !profile.error && <p className="pilot-notice">This account still needs adult onboarding before submitting requests or applications.</p>}
       {role === "learner" && !requests.error && (
         <div className="pilot-workspace-grid">
-          {ready && (
-            <section className="pilot-panel">
-              <h2>New learning request</h2>
-              <form className="pilot-form" action={createLearningRequest}>
-                <label>Subject<input name="subject" required minLength={2} maxLength={80} /></label>
-                <label>Topic<input name="topic" required minLength={3} maxLength={100} /></label>
-                <label>What do you want to learn?<textarea name="goal" required minLength={10} maxLength={600} rows={4} /></label>
-                <label>Lesson length
-                  <select name="duration" defaultValue="30"><option>15</option><option>30</option><option>60</option></select>
-                </label>
-                <label>Budget in PKR<input type="number" name="budget" required min={1} max={100000} step={1} /></label>
-                <button className="button button-dark" type="submit">Save request</button>
-              </form>
-            </section>
-          )}
+          <section className="pilot-panel">
+            <h2>New learning request</h2>
+            <form className="pilot-form" action={createLearningRequest}>
+              <label>Subject<input name="subject" required minLength={2} maxLength={80} /></label>
+              <label>Topic<input name="topic" required minLength={3} maxLength={100} /></label>
+              <label>What do you want to learn?<textarea name="goal" required minLength={10} maxLength={600} rows={4} /></label>
+              <label>Lesson length
+                <select name="duration" defaultValue="30"><option>15</option><option>30</option><option>60</option></select>
+              </label>
+              <label>Budget in PKR<input type="number" name="budget" required min={1} max={100000} step={1} /></label>
+              <button className="button button-dark" type="submit">Save request</button>
+            </form>
+          </section>
           <section className="pilot-panel">
             <h2>Your private requests</h2>
             <p>Saved to your account. Tutor offers and booking will be added separately.</p>
@@ -92,7 +88,7 @@ export default async function AccountPage({ searchParams }: {
                 <div className="pilot-row-head"><h3>{application.data.subject}</h3><span className="pilot-badge">{application.data.status}</span></div>
                 <p>{application.data.introduction}</p>
               </article>
-            ) : ready && (
+            ) : (
               <form className="pilot-form" action={sendTutorApplication}>
                 <label>Teaching subject<input name="subject" required minLength={2} maxLength={80} /></label>
                 <label>Teaching experience<textarea name="introduction" required minLength={20} maxLength={800} rows={5} /></label>

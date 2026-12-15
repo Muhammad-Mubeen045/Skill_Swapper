@@ -34,19 +34,22 @@ For a low-cost start, run the full workflow locally and run an invite-only free 
 
 ## Connect real accounts on localhost
 
-The local demo uses `setup:local`. To test real adult learner and tutor accounts, connect a separate Supabase development project. Use test users and sample data.
+The local demo uses `setup:local`. To test learner and tutor accounts, connect a separate Supabase development project. Use test users and sample data.
 
-1. Create a Free Supabase project. In its SQL Editor, run the migration in `supabase/migrations/202612150001_marketplace_accounts.sql` once. Use a fresh development project so the identity and onboarding rules start from a known state.
+1. Create a Supabase development project. In its SQL Editor, run the files in `supabase/migrations/` in filename order. If you already ran `202612150001_marketplace_accounts.sql`, run only `202612150002_remove_adult_attestation.sql` for this update.
 2. Open `.env.local` in the repository root with `nano .env.local` or your preferred editor. Add the four variables from `.env.example` to the file and preserve any local pilot entries. Copy the Project URL and **publishable** key from Supabase **Connect** into `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` exactly as named. Generate `ACCOUNT_RECOVERY_SECRET` with `node -p "require('node:crypto').randomBytes(32).toString('hex')"` and keep it private. Set `SKILL_SWAPPER_ORIGIN` to the exact origin you open in your browser, usually `http://localhost:3000`. In Nano, press Ctrl+O, Enter, and Ctrl+X to save and exit.
-3. In Supabase Auth, keep **Confirm email** enabled and set Site URL to your exact app origin. Add that origin's `/account/reset/` URL to Redirect URLs. In the email templates update the confirmation and reset links as shown below. To send to external testers, configure a custom SMTP sender first. The default hosted email service only sends to project team addresses.
-4. Restart with `npm run dev`. Create and verify a learner account at `/sign-in/`, then sign in as that account. Repeat with a second test email as a tutor to exercise applications. Save a request with the learner account and confirm that it stays private to that account.
+3. In Supabase **Authentication → Sign In / Providers → Email**, keep **Confirm email** enabled, use a six-digit OTP, and set **Email OTP expiration** to 600 seconds for the test. This expiration setting also applies to password reset links. In **URL Configuration**, set **Site URL** to your app origin and allow that origin's `/account/reset/` URL. Set both code templates and keep the reset link as shown below.
+4. Restart with `npm run dev`, choose Learner at `/sign-in/`, and request a code using a Supabase project-team email. Enter the code in the same browser to finish creating the account. Save a private learning request, then sign out and use **Use an email code instead** to sign in again. Repeat with a second test email as a tutor to exercise applications. Accounts that already have a password can still sign in with it.
 
 On `/sign-in/`, **Sign in** and **Create an account** indicate that the app has accepted the four settings. If you see **Open the local pilot**, make sure you saved all four values in the repository’s `.env.local` and restarted the dev server. Check the variable names against `.env.example` and remove any `NEXT_PUBLIC_` prefixes from the two Supabase names.
 
-**Confirm signup link**
+**Confirm sign up** and **Magic link or OTP** templates
 
 ```html
-<a href="{{ .SiteURL }}/account/confirm/?type=email&amp;token_hash={{ .TokenHash }}">Confirm email</a>
+<h2>Your Skill Swapper code</h2>
+<p>Enter this one-time code in Skill Swapper:</p>
+<p><strong>{{ .Token }}</strong></p>
+<p>If you did not request this code, you can ignore this email.</p>
 ```
 
 **Reset password link**
@@ -54,6 +57,8 @@ On `/sign-in/`, **Sign in** and **Create an account** indicate that the app has 
 ```html
 <a href="{{ .SiteURL }}/account/confirm/?type=recovery&amp;token_hash={{ .TokenHash }}">Reset password</a>
 ```
+
+Supabase sends and verifies the codes. The app keeps a short-lived browser cookie with the pending email, shows the same send response for eligible and ineligible addresses, and enforces a one-minute resend delay in that browser. Supabase's own send and verification limits still apply. Check **Auth Logs** for delivery failures. The built-in sender serves project team members and allows two messages an hour across the project. For external testers, connect a transactional SMTP provider with a verified sender and check **Authentication → Rate Limits** after enabling it. See the [Supabase SMTP guide](https://supabase.com/docs/guides/auth/auth-smtp).
 
 ### Give yourself administrator access
 
@@ -71,7 +76,7 @@ Visit `/takeoveradmin/` while signed in as that account. Complete the authentica
 
 - **Verify on staging first.** Use a server-capable Next.js host and HTTPS. Set the deployed origin and the Auth Site URL to the staging address. Verify confirmation, reset, cross-account isolation, admin MFA, and deprovisioning using real delivery to test inboxes.
 - **Complete real lesson operations.** Tutor availability, offers, slot reservations, lesson joining, completion, and reports and reviews linked to real bookings still need production data flows. The existing simulated workflow is for local testing.
-- **Keep the first real pilot for invited adults.** Configure access limits at the staging host. Add verified guardian permissions, reporting escalation, and child privacy handling before accepting minors. Set up support ownership and test backups and recovery before accepting real learner data.
+- **Keep staging invite-only.** Before a public signup for school-age learners, add guardian permissions, child privacy handling, and reporting escalation. Set up support ownership and test backups and recovery before accepting real learner data.
 - **Enable paid checkout after merchant approval.** Pilot lessons can be free. For paid sessions, pick a provider after confirming marketplace collection and tutor settlement, then test verified payments, duplicates, refunds, and disputes in its sandbox. A prepaid wallet is a separate phase.
 
 Local build command: `npm run build`. The existing hosted mock preview does not validate these server-backed account flows.

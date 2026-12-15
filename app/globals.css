@@ -2045,6 +2045,4 @@ select:focus-visible {
 .account-forms h2 { font-size: 1.3rem; margin: 0; }
 .account-forms form + form { border-top: 1px solid var(--line); padding-top: 24px; }
 .account-forms a { text-decoration: underline; width: fit-content; }
-.pilot-form .account-check { display: flex; align-items: center; gap: 8px; }
-.pilot-form .account-check input { width: 18px; min-height: 18px; margin: 0; }
 .pilot-login code { overflow-wrap: anywhere; }
