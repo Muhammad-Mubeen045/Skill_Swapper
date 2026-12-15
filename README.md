@@ -37,9 +37,11 @@ For a low-cost start, run the full workflow locally and run an invite-only free 
 The local demo uses `setup:local`. To test real adult learner and tutor accounts, connect a separate Supabase development project. Use test users and sample data.
 
 1. Create a Free Supabase project. In its SQL Editor, run the migration in `supabase/migrations/202612150001_marketplace_accounts.sql` once. Use a fresh development project so the identity and onboarding rules start from a known state.
-2. Add the four variables from `.env.example` to your existing `.env.local`, preserving the local pilot entries if present. Set the Supabase Project URL and **publishable** key. Generate a private recovery secret with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Use the exact localhost origin and port you open in your browser.
+2. Open `.env.local` in the repository root with `nano .env.local` or your preferred editor. Add the four variables from `.env.example` to the file and preserve any local pilot entries. Copy the Project URL and **publishable** key from Supabase **Connect** into `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` exactly as named. Generate `ACCOUNT_RECOVERY_SECRET` with `node -p "require('node:crypto').randomBytes(32).toString('hex')"` and keep it private. Set `SKILL_SWAPPER_ORIGIN` to the exact origin you open in your browser, usually `http://localhost:3000`. In Nano, press Ctrl+O, Enter, and Ctrl+X to save and exit.
 3. In Supabase Auth, keep **Confirm email** enabled and set Site URL to your exact app origin. Add that origin's `/account/reset/` URL to Redirect URLs. In the email templates update the confirmation and reset links as shown below. To send to external testers, configure a custom SMTP sender first. The default hosted email service only sends to project team addresses.
 4. Restart with `npm run dev`. Create and verify a learner account at `/sign-in/`, then sign in as that account. Repeat with a second test email as a tutor to exercise applications. Save a request with the learner account and confirm that it stays private to that account.
+
+On `/sign-in/`, **Sign in** and **Create an account** indicate that the app has accepted the four settings. If you see **Open the local pilot**, make sure you saved all four values in the repository’s `.env.local` and restarted the dev server. Check the variable names against `.env.example` and remove any `NEXT_PUBLIC_` prefixes from the two Supabase names.
 
 **Confirm signup link**
 
