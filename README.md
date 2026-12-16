@@ -89,3 +89,15 @@ Visit `/takeoveradmin/` while signed in as that account. Complete the authentica
 - **Enable paid checkout after merchant approval.** Pilot lessons can be free. For paid sessions, pick a provider after confirming marketplace collection and tutor settlement, then test verified payments, duplicates, refunds, and disputes in its sandbox. A prepaid wallet is a separate phase.
 
 Local build command: `npm run build`. The existing hosted mock preview does not validate these server-backed account flows.
+
+## Teach Pip
+
+Open the homepage and choose a lesson, or go to [Pizza fractions](http://localhost:3000/teach/pizza/). Show Pip a correction, choose the reason and check a fresh example. The hint can switch to Roman Urdu. You can practise an explanation privately during the second step. Only the selected answer is checked.
+
+Each lesson has three final problems. Finishing a round saves a completion flag for this browser. The homepage suggests an untaught topic, and reopening a lesson from its card picks the first unfinished round. “Pass the pencil” lets you choose a round to play on the same computer or copy a link. Localhost links require a local server at the same address on the receiving device. Try “Draft a tutor question” at each step to see the different editable questions. Saving explicitly replaces any previous browser draft.
+
+The feature uses authored problems with instant feedback. It requires no account, external APIs, database migrations or new dependencies. Run the content and progress checks with Node.js 22.13 or newer.
+
+```bash
+node --experimental-strip-types --test tests/pip.test.mjs
+```

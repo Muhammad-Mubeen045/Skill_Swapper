@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
+import { findLesson, variantIndex } from "@/lib/pip/lessons";
 import { Footer } from "@/components/Footer";
 
 type RequestDraft = {
@@ -69,12 +70,42 @@ export default function RequestPage() {
   const [hasSavedDraft, setHasSavedDraft] = useState(false);
   const [message, setMessage] = useState("");
 
+  const [suggestion, setSuggestion] = useState<RequestDraft | null>(null);
+  const [fromPip, setFromPip] = useState(false);
+
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const lesson = findLesson(params.get("lesson"));
+    let proposed: RequestDraft | null = null;
+    if (lesson) {
+      const variant = variantIndex(lesson, params.get("challenge"));
+      const step = params.get("step");
+      const question =
+        step === "3"
+          ? lesson.tests[variant].prompt
+          : step === "2"
+            ? lesson.why
+            : lesson.task;
+      proposed = {
+        ...emptyDraft,
+        level: lesson.level,
+        subject: lesson.subject,
+        topic: lesson.title,
+        goal:
+          "I got stuck on this example from Teach Pip. “" +
+          question +
+          "” " +
+          lesson.goal,
+      };
+      setDraft(proposed);
+      setFromPip(true);
+    }
     try {
       const stored = window.localStorage.getItem(draftKey);
       const existing = stored && readDraft(stored);
       if (existing) {
         setDraft(existing);
+        setSuggestion(proposed);
         setHasSavedDraft(true);
         setMessage("Saved draft loaded from this browser.");
         return;
@@ -83,10 +114,8 @@ export default function RequestPage() {
         setMessage(
           "The previous draft could not be read. You can save a new one.",
         );
-      const subject = new URLSearchParams(window.location.search).get(
-        "subject",
-      );
-      if (subject && subjects.includes(subject)) {
+      const subject = params.get("subject");
+      if (!proposed && subject && subjects.includes(subject)) {
         setDraft((current) => ({ ...current, subject }));
       }
     } catch {
@@ -135,6 +164,8 @@ export default function RequestPage() {
       window.localStorage.removeItem(draftKey);
       setHasSavedDraft(false);
       setDraft(emptyDraft);
+      setFromPip(false);
+      setSuggestion(null);
       setMessage("Draft cleared from this browser.");
     } catch {
       setMessage("The saved draft could not be cleared.");
@@ -164,11 +195,47 @@ export default function RequestPage() {
             ?
           </div>
         </section>
-        <section className="shell request-layout">
+        <section className="shell request-layout" id="lesson-draft">
           <form className="request-form" onSubmit={saveDraft}>
             <div className="form-heading">
               <span>YOUR LEARNING REQUEST</span>
-              <p>Describe one topic you want help with.</p>
+              <p>
+                {fromPip && !suggestion
+                  ? "Edit your question from Teach Pip."
+                  : "Describe one topic you want help with."}
+              </p>
+              {suggestion && (
+                <div className="pilot-notice">
+                  You have a saved draft. Use the question from{" "}
+                  {suggestion.topic} instead? This changes the form only. Saving
+                  will replace your previous draft.
+                  <div className="draft-buttons">
+                    <button
+                      type="button"
+                      className="button button-dark"
+                      onClick={() => {
+                        setDraft(suggestion);
+                        setSuggestion(null);
+                        setMessage(
+                          "Unsaved question. Saving will replace your previous draft.",
+                        );
+                      }}
+                    >
+                      Use Pip’s question
+                    </button>
+                    <button
+                      type="button"
+                      className="text-link clear-draft"
+                      onClick={() => {
+                        setSuggestion(null);
+                        setFromPip(false);
+                      }}
+                    >
+                      Keep my draft
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="form-pair">
               <label>
@@ -309,7 +376,15 @@ export default function RequestPage() {
               This draft stays in this browser. Request publishing will open
               when secure accounts and tutor matching are connected.
             </div>
-            <Link href="/explore">Explore sample tutors</Link>
+            <Link
+              href={
+                draft.subject && draft.subject !== "Other"
+                  ? "/explore/?subject=" + encodeURIComponent(draft.subject)
+                  : "/explore"
+              }
+            >
+              Explore sample tutors
+            </Link>
           </aside>
         </section>
       </main>

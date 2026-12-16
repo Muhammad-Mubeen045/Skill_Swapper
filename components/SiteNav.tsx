@@ -42,6 +42,9 @@ export function SiteNav() {
           aria-label="Main navigation"
           id="main-navigation"
         >
+          <Link href="/#teach" onClick={() => setMenuOpen(false)}>
+            Teach Pip
+          </Link>
           <Link
             className={pathname === "/explore" ? "active" : ""}
             href="/explore"

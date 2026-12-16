@@ -1,0 +1,73 @@
+.pip {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.body,
+.leaves,
+.eyes,
+.marks,
+.pencil {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.eyes {
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .body {
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .eyes {
+    animation: blink 5s infinite;
+  }
+  .leaves {
+    animation: tilt 3s ease-in-out infinite;
+  }
+  .pencil {
+    transform-origin: 60% 57%;
+    animation: write 4s ease-in-out infinite;
+  }
+  .marks {
+    animation: hovering 5s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      transform: scaleY(1.018);
+    }
+  }
+  @keyframes blink {
+    0%,
+    45%,
+    49%,
+    100% {
+      transform: scaleY(1);
+    }
+    47% {
+      transform: scaleY(0.05);
+    }
+  }
+  @keyframes tilt {
+    50% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes write {
+    0%,
+    50%,
+    70%,
+    90%,
+    100% {
+      transform: rotate(0);
+    }
+    60%,
+    80% {
+      transform: rotate(-5deg);
+    }
+  }
+  @keyframes hovering {
+    50% {
+      transform: translateY(-7px);
+    }
+  }
+}
