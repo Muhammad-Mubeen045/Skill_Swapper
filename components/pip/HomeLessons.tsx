@@ -29,7 +29,7 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   );
 }
 
-export function HomeLessons() {
+export function HomeLessons({ children }: { children: React.ReactNode }) {
   const [done, setDone] = useState<Record<string, boolean[]>>({});
   const [available, setAvailable] = useState(true);
   const [filter, setFilter] = useState("All");
@@ -79,15 +79,15 @@ export function HomeLessons() {
                   strokeWidth="3.5"
                 />
               </svg>{" "}
-              {count ? "Welcome back, teacher" : "Meet your first student"}
+              {count ? "Welcome back" : "The learning community"}
             </p>
             <h1>
               Learn by
               <br />
               <em>
-                teaching{" "}
+                asking{" "}
                 <span>
-                  Pip.
+                  why.
                   <svg aria-hidden="true" viewBox="0 0 160 24" fill="none">
                     <path
                       d="M4 19Q60 0 155 10Q88 10 46 20"
@@ -101,32 +101,20 @@ export function HomeLessons() {
               </em>
             </h1>
             <p className={s.lede}>
-              Pip makes mistakes on purpose. Show Pip what went wrong, explain
-              it in a way that sticks, then swap seats and check Pip’s work.
+              Ask students and tutors a question, test a theory, or teach Pip
+              how to solve a problem.
             </p>
             <div className={s.actions}>
-              <Link className={s.start} href={next(featured)}>
-                {count ? "Next lesson" : "Teach Pip"}
+              <Link className={s.start} href="/questions/ask/">
+                Ask a question
                 <Arrow />
               </Link>
-              <Link className={s.alt} href="/lab/">
-                Learning lab <Arrow diagonal />
+              <Link className={s.alt} href={next(featured)}>
+                {count ? "Next lesson" : "Teach Pip"} <Arrow diagonal />
               </Link>
             </div>
             <p className={s.note}>
-              <svg
-                aria-hidden="true"
-                width="16"
-                height="16"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-              >
-                <circle cx="10" cy="10" r="8" />
-                <path d="M10 5v5l4 2" />
-              </svg>{" "}
-              About 2 minutes <b>·</b> Free <b>·</b> No sign-up
+              Pip makes a mistake. Can you explain the fix?
             </p>
           </div>
           <Link
@@ -143,11 +131,32 @@ export function HomeLessons() {
           </Link>
         </div>
       </section>
-      <nav className={s.shortcuts} aria-label="Explore the learning lab">
-        <Link href="/lab/match/"><Badge kind="match"/><div><small>BEFORE YOU BOOK</small>Try a teaching style</div><Arrow diagonal/></Link>
-        <Link href="/lab/exam/"><Badge kind="exam"/><div><small>SHORT ON TIME?</small>Plan exam revision</div><Arrow diagonal/></Link>
-        <Link href="/lab/mission/"><Badge kind="mission"/><div><small>TEAM MISSION</small>Build a campus café</div><Arrow diagonal/></Link>
-      </nav>
+      {children}
+      <section id="how-it-works" aria-label="Ways to practise">
+        <nav className={s.shortcuts} aria-label="Explore the learning lab">
+          <Link href="/lab/match/">
+            <Badge kind="match" />
+            <div>
+              <small>COMPARE</small>Try a teaching style
+            </div>
+            <Arrow diagonal />
+          </Link>
+          <Link href="/lab/exam/">
+            <Badge kind="exam" />
+            <div>
+              <small>REVISE</small>Plan exam revision
+            </div>
+            <Arrow diagonal />
+          </Link>
+          <Link href="/lab/mission/">
+            <Badge kind="mission" />
+            <div>
+              <small>COLLABORATE</small>Build a campus café
+            </div>
+            <Arrow diagonal />
+          </Link>
+        </nav>
+      </section>
       <section
         id="teach"
         className={s.library}
@@ -155,7 +164,7 @@ export function HomeLessons() {
       >
         <div className={s.heading}>
           <h2 id="lessons-heading">
-            Pick a lesson<span>.</span>
+            Teach Pip<span>.</span>
           </h2>
           <div className={s.progress}>
             {available ? (

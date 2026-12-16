@@ -182,13 +182,10 @@ export default function RequestPage() {
               <span className="eyebrow-line" /> Start with the question
             </p>
             <h1>
-              What would you
-              <br />
-              <em>like to learn?</em>
+              Plan a lesson<span>.</span>
             </h1>
             <p>
-              Build a focused lesson request. For now, you can save a draft on
-              this device while the booking system is being built.
+              Save a private outline for a tutor, or <Link className="text-link" href="/questions/ask/">ask the community</Link>.
             </p>
           </div>
           <div className="banner-glyph" aria-hidden="true">
@@ -373,8 +370,7 @@ export default function RequestPage() {
               </div>
             </div>
             <div className="preview-caption">
-              This draft stays in this browser. Request publishing will open
-              when secure accounts and tutor matching are connected.
+              Only people using this browser can see this draft. Saving it does not contact a tutor.
             </div>
             <Link
               href={
@@ -383,7 +379,7 @@ export default function RequestPage() {
                   : "/explore"
               }
             >
-              Explore sample tutors
+              Explore tutors
             </Link>
           </aside>
         </section>

@@ -21,22 +21,20 @@ export default async function LabPage({
   const space = spaces.find(([key]) => key === (section[0] ?? "home"))?.[0];
   if (!space || section.length > 1) notFound();
   const session = await labSession();
-  if (!session)
-    return (
-      <>
-        <SiteNav />
-        <main id="main-content" className="shell">
-          <h1>Local learning lab</h1>
-          <p>
-            Open the exact localhost address in SKILL_SWAPPER_ORIGIN. Shared
-            features currently require the local server.
-          </p>
-        </main>
-      </>
-    );
-  if (space === "review" && !session.member?.moderator)
+  if (space === "review" && !session?.member?.moderator)
     redirect("/takeoveradmin/");
-  const data = session.store.snapshot(session.member, session.demo);
+  const data = session?.store.snapshot(session.member, session.demo) ?? {
+    account: null,
+    demo: false,
+    work: [],
+    privateWork: [],
+    progress: [],
+    wants: [],
+    demand: [],
+    rooms: [],
+    queue: [],
+    events: [],
+  };
   // Review content is never included on ordinary screens.
   if (space !== "review") {
     data.queue = [];
@@ -51,7 +49,7 @@ export default async function LabPage({
         space={space}
         data={data}
         initial={topic}
-        login={accountConfig() ? "/sign-in/" : "/pilot/"}
+        login={!session ? "" : accountConfig() ? "/sign-in/" : "/pilot/"}
       />
     </>
   );

@@ -36,6 +36,12 @@ export function Pick() {
 }
 export function Join({ label = "Sign in to contribute" }: { label?: string }) {
   const { login } = useDesk();
+  if (!login)
+    return (
+      <Link className={s.text} href="/questions/">
+        Join the discussion →
+      </Link>
+    );
   return (
     <Link className={s.go} href={login}>
       {label} →
@@ -95,7 +101,8 @@ export function OpenWork({ work }: { work: Work }) {
   );
 }
 export function Need() {
-  const { topic, send, busy, data } = useDesk();
+  const { topic, send, busy, data, login } = useDesk();
+  if (!login) return null;
   const active = data.wants.includes(topic);
   return data.account ? (
     <button

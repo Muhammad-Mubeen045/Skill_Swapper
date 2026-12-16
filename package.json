@@ -10,9 +10,11 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "check:auth": "node --experimental-strip-types scripts/check-auth.mjs",
+    "check:questions": "node --experimental-strip-types scripts/check-questions.mjs",
     "setup:local": "node scripts/setup-local.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@supabase/ssr": "^0.12.7",

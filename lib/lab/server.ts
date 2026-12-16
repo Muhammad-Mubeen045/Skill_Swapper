@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, realpathSync, statSync } from "node:fs";
+import { join, isAbsolute, sep } from "node:path";
 import { headers } from "next/headers";
 import { accountConfig } from "../accounts/config";
 import { accountClient } from "../accounts/server";
@@ -10,10 +10,9 @@ import { lessons } from "../pip/lessons";
 import { LabStore, type Member } from "./store";
 
 const stores = new Map<string, LabStore>();
-function openStore(realm: string) {
+function openStore(realm: string, folder = join(process.cwd(), ".pilot-data")) {
   const existing = stores.get(realm);
   if (existing) return existing;
-  const folder = join(process.cwd(), ".pilot-data");
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const db = new LabStore(
     join(folder, "learning-" + realm + ".sqlite"),
@@ -75,12 +74,35 @@ export async function labSession() {
   const config = accountConfig();
   const host = (await headers()).get("host") ?? "";
   const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
-  // The shared lab runs on a single loopback server until durable hosted storage is configured.
-  if (
+  // Single-host deployment is opt-in. Never place a database in the public tree.
+  let directory = process.env.SKILL_SWAPPER_LAB_DIRECTORY;
+  if (config?.secure) {
+    if (
+      !directory ||
+      !isAbsolute(directory) ||
+      config.origin !== "https://" + host
+    )
+      return null;
+    try {
+      directory = realpathSync(/*turbopackIgnore: true*/ directory);
+      const site = process.cwd(),
+        dirInfo = statSync(/*turbopackIgnore: true*/ directory);
+      if (
+        !dirInfo.isDirectory() ||
+        directory === site ||
+        directory.startsWith(site + sep) ||
+        (dirInfo.mode & 0o077) !== 0
+      )
+        return null;
+    } catch {
+      return null;
+    }
+  } else if (
     !local ||
-    config?.secure ||
     (!config &&
-      (process.env.SUPABASE_URL || process.env.SKILL_SWAPPER_ORIGIN)) ||
+      (process.env.SUPABASE_URL ||
+        process.env.SKILL_SWAPPER_ORIGIN ||
+        process.env.SUPABASE_PUBLISHABLE_KEY)) ||
     (config && config.origin !== "http://" + host)
   )
     return null;
@@ -88,5 +110,9 @@ export async function labSession() {
   const realm = demo
     ? "demo"
     : createHash("sha256").update(config.url).digest("hex").slice(0, 20);
-  return { store: openStore(realm), member: await identity(demo), demo };
+  return {
+    store: openStore(realm, config?.secure ? directory : undefined),
+    member: await identity(demo),
+    demo,
+  };
 }

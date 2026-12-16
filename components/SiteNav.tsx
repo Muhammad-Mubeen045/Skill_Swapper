@@ -42,9 +42,22 @@ export function SiteNav() {
           aria-label="Main navigation"
           id="main-navigation"
         >
-          <Link href="/lab/" className={pathname.startsWith("/lab")?"active":""} onClick={()=>setMenuOpen(false)}>Learning lab</Link>
-          <Link href="/#teach" onClick={() => setMenuOpen(false)}>
-            Teach Pip
+          <Link
+            href="/questions/"
+            aria-current={
+              pathname.startsWith("/questions") ? "page" : undefined
+            }
+            className={pathname.startsWith("/questions") ? "active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            Questions
+          </Link>
+          <Link
+            href="/lab/"
+            className={pathname.startsWith("/lab") ? "active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            Learning lab
           </Link>
           <Link
             className={pathname === "/explore" ? "active" : ""}
@@ -55,19 +68,11 @@ export function SiteNav() {
             Explore tutors
           </Link>
           <Link
-            className={pathname === "/request" ? "active" : ""}
-            href="/request"
-            aria-current={pathname === "/request" ? "page" : undefined}
-            onClick={() => setMenuOpen(false)}
-          >
-            Draft a request
-          </Link>
-          <Link
             className="nav-sign-in"
             href="/sign-in"
             onClick={() => setMenuOpen(false)}
           >
-            Account access
+            Account
           </Link>
         </nav>
       </div>

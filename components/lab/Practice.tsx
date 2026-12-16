@@ -34,14 +34,6 @@ function Choices({ lesson }: { lesson: Lesson }) {
   const [fav, setFav] = useState("");
   const styles = ["Picture it", "Everyday example", "Roman Urdu"];
 
-  const authors =
-    lesson.subject === "Science"
-      ? ["Bilal A.", "Hira T.", "Salman Q."]
-      : lesson.subject === "Programming"
-        ? ["Hamza R.", "Saira H.", "Ali T."]
-        : lesson.subject === "English"
-          ? ["Sana M.", "Huma K.", "Irfan S."]
-          : ["Ayesha K.", "Ibrahim H.", "Noor S."];
   const all = shared.map((w) => ({
     text: w.detail,
     name: w.alias,
@@ -52,7 +44,7 @@ function Choices({ lesson }: { lesson: Lesson }) {
     ...all,
     ...examples[lesson.id].map((text, i) => ({
       text,
-      name: authors[i],
+      name: "Skill Swapper",
       style: styles[i],
       work: undefined,
     })),
@@ -93,7 +85,7 @@ function Choices({ lesson }: { lesson: Lesson }) {
         <p>
           {shared.length
             ? shared.length + " reviewed teacher entries and three examples."
-            : "Three sample explanations. Approved teacher lessons will appear here too."}
+            : "Choose the explanation that makes the most sense to you."}
         </p>
         <div className={s.three}>
           {visible.map((entry, i) => (
@@ -123,7 +115,7 @@ function Choices({ lesson }: { lesson: Lesson }) {
       {selected && (
         <div ref={revealBox} tabIndex={-1} className={s.panel}>
           <span className={s.kicker}>
-            {selected.work ? "Reviewed teacher" : "Example tutor"} ·{" "}
+            {selected.work ? "Reviewed teacher" : "Lesson library"} ·{" "}
             {selected.style}
           </span>
           <h2>{selected.name}</h2>
@@ -146,13 +138,19 @@ function Choices({ lesson }: { lesson: Lesson }) {
             >
               Draft a tutor question
             </Link>
+            <Link
+              className={s.text}
+              href={"/questions/ask/?subject=" + lesson.subject}
+            >
+              Ask the community
+            </Link>
             <Need />
           </div>
         </div>
       )}
       <section className={s.panel}>
         <h2>Explain it another way</h2>
-        {fav && <p>Last sample style you chose on this browser: {fav}.</p>}
+        {fav && <p>Your last choice · {fav}.</p>}
         <div className={s.row}>
           {["Basics", "Visual", "Everyday", "Roman Urdu", "Exam"].map(
             (v, i) => (
@@ -209,7 +207,7 @@ function Choices({ lesson }: { lesson: Lesson }) {
 }
 
 export function Passport({ done }: { done: string[] }) {
-  const { data, busy, send } = useDesk();
+  const { data, busy, send, login } = useDesk();
   const [now, setNow] = useState(0);
   useEffect(() => {
     setNow(Date.now());
@@ -243,10 +241,14 @@ export function Passport({ done }: { done: string[] }) {
         </p>
       </div>
       <div className={s.row}>
-        <button onClick={() => window.print()}>Print or save as PDF</button>
         <Link href="/#teach" className={s.go}>
           Teach another topic →
         </Link>
+        {done.length > 0 && (
+          <button className={s.print} onClick={() => window.print()}>
+            Print record
+          </button>
+        )}
       </div>
       <Link href="/lab/mission/#toolkit" className={s.text}>
         Pip’s café tools ·{" "}
@@ -257,78 +259,83 @@ export function Passport({ done }: { done: string[] }) {
         }{" "}
         of 4 unlocked →
       </Link>
-      <section className={s.panel}>
-        <span className={s.kicker}>Without hints</span>
-        <h2>48-hour challenges</h2>
-        {!data.account ? (
-          <Join label="Sign in before teaching Pip to schedule a challenge" />
-        ) : !data.progress.length ? (
-          <p>
-            Complete a lesson while signed in. Pip will bring back a different
-            problem in two days.
-          </p>
-        ) : (
-          data.progress.map((item) => {
-            const l = findLesson(item.topic)!;
-            const q = l.tests[item.round];
-            return (
-              <div key={l.id} className={s.line}>
-                <h3>{l.title}</h3>
-                {item.passed ? (
-                  <b>
-                    Remembered · {item.tries}{" "}
-                    {item.tries === 1 ? "attempt" : "attempts"}
-                  </b>
-                ) : item.due > now ? (
-                  <p>
-                    {now
-                      ? "Ready " + new Date(item.due).toLocaleString()
-                      : "Checking time…"}
-                  </p>
-                ) : (
-                  <>
-                    <p>{q.prompt}</p>
-                    <div className={s.row}>
-                      {q.answers.map((answer, i) => (
-                        <button
-                          key={i}
-                          disabled={busy}
-                          onClick={() =>
-                            send({ op: "recall", topic: l.id, choice: i })
-                          }
-                        >
-                          {answer}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
+      {login && (
+        <>
+          <section className={s.panel}>
+            <span className={s.kicker}>Without hints</span>
+            <h2>48-hour challenges</h2>
+            {!data.account ? (
+              <Join label="Sign in before teaching Pip to schedule a challenge" />
+            ) : !data.progress.length ? (
+              <p>
+                Complete a lesson while signed in. Pip will bring back a
+                different problem in two days.
+              </p>
+            ) : (
+              data.progress.map((item) => {
+                const l = findLesson(item.topic)!;
+                const q = l.tests[item.round];
+                return (
+                  <div key={l.id} className={s.line}>
+                    <h3>{l.title}</h3>
+                    {item.passed ? (
+                      <b>
+                        Remembered · {item.tries}{" "}
+                        {item.tries === 1 ? "attempt" : "attempts"}
+                      </b>
+                    ) : item.due > now ? (
+                      <p>
+                        {now
+                          ? "Ready " + new Date(item.due).toLocaleString()
+                          : "Checking time…"}
+                      </p>
+                    ) : (
+                      <>
+                        <p>{q.prompt}</p>
+                        <div className={s.row}>
+                          {q.answers.map((answer, i) => (
+                            <button
+                              key={i}
+                              disabled={busy}
+                              onClick={() =>
+                                send({ op: "recall", topic: l.id, choice: i })
+                              }
+                            >
+                              {answer}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </section>
+          <section className={s.panel}>
+            <h2>My contributions</h2>
+            {data.privateWork.map((w) => (
+              <div className={s.line} key={w.id}>
+                <strong>{w.title}</strong> · {w.state}
               </div>
-            );
-          })
-        )}
-      </section>
-      <section className={s.panel}>
-        <h2>My contributions</h2>
-        {data.privateWork.map((w) => (
-          <div className={s.line} key={w.id}>
-            <strong>{w.title}</strong> · {w.state}
-          </div>
-        ))}
-        {!data.privateWork.length && (
-          <p>
-            Have a mistake you learned from?{" "}
-            <Link className={s.text} href={path("museum")}>
-              Share it in the museum →
-            </Link>
-          </p>
-        )}
-      </section>
+            ))}
+            {!data.privateWork.length && (
+              <p>
+                Have a mistake you learned from?{" "}
+                <Link className={s.text} href={path("museum")}>
+                  Share it in the museum →
+                </Link>
+              </p>
+            )}
+          </section>
+        </>
+      )}
     </>
   );
 }
 
 export function Exam() {
+  const { login } = useDesk();
   const [topics, setTopics] = useState(["partials", "references", "loops"]);
   const [minutes, setMinutes] = useState(30);
   const [stage, setStage] = useState<
@@ -472,8 +479,11 @@ export function Exam() {
               <p>{l.tests[2].explain}</p>
             </div>
           ))}
-          <Link className={s.go} href={path("rooms", missed[0]?.id)}>
-            Find a practice room →
+          <Link
+            className={s.go}
+            href={login ? path("rooms", missed[0]?.id) : "/questions/"}
+          >
+            {login ? "Find a practice room →" : "Browse questions →"}
           </Link>
         </>
       ) : (

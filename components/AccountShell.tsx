@@ -15,7 +15,7 @@ export function AccountShell({ title, description, signedIn = true, children }: 
         <div className="shell">
           <Brand />
           <div className="pilot-header-actions">
-            <Link href={signedIn ? "/account/" : "/sign-in/"}>{signedIn ? "Account" : "Sign in"}</Link>
+            <Link href="/questions/">Questions</Link><Link href={signedIn ? "/account/" : "/sign-in/"}>{signedIn ? "Account" : "Sign in"}</Link>
             {signedIn && <form action={signOutAccount}><button type="submit">Sign out</button></form>}
           </div>
         </div>

@@ -84,7 +84,7 @@ export default async function PilotPage({ searchParams }: {
     >
       {workspaceMessage && <p className="pilot-notice" role="status">{workspaceMessage}</p>}
       <Link href={role==="tutor"?"/lab/studio/":"/lab/"} className="button button-dark">{role==="tutor"?"Open Teacher Studio":"Open learning lab"} →</Link>
-      <div className="pilot-workspace-grid">
+      <Link href="/questions/" className="button">Community questions</Link><div className="pilot-workspace-grid">
         <section className="pilot-panel">
           <h2>Sample bookings</h2>
           <div className="pilot-list">

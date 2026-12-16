@@ -7,17 +7,19 @@ export function Footer() {
       <div className="shell footer-main">
         <div>
           <Brand light />
-          <p>Online tutoring for school, college, and university.</p>
+          <p>Questions and lessons for curious minds.</p>
         </div>
         <div className="footer-links">
-          <Link href="/lab/">Learning lab</Link><Link href="/#how-it-works">How it works</Link><Link href="/explore">Explore tutors</Link>
+          <Link href="/questions/">Questions</Link>
+          <Link href="/lab/">Learning lab</Link>
+          <Link href="/explore/">Explore tutors</Link>
           <Link href="/request">Draft a request</Link>
-          <Link href="/sign-in">Account access</Link>
+          <Link href="/sign-in">Account</Link>
         </div>
       </div>
       <div className="shell footer-bottom">
-        <span>Skill Swapper · Website preview</span>
-        <span>Made for curious minds in Pakistan</span>
+        <span>© Skill Swapper</span>
+        <span>Made in Pakistan</span>
       </div>
     </footer>
   );

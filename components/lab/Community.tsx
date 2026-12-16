@@ -235,7 +235,9 @@ export function Mission() {
             Try Pip’s café tools ↓
           </Link>
           {work.length === 4 && (
-            <button onClick={() => window.print()}>Print the team plan</button>
+            <button className={s.print} onClick={() => window.print()}>
+              Print plan
+            </button>
           )}
         </div>
       </div>
@@ -421,10 +423,10 @@ export function Studio() {
           practice and see how often learners solve their check questions on the
           first try.
         </p>
-        <p>Try the learner view with Pip’s sample explanations.</p>
+        <p>Explore different ways to explain a topic.</p>
         <div className={s.row}>
           <Link className={s.go} href={path("match")}>
-            Try a sample
+            Compare explanations
           </Link>
           {data.account ? (
             <Link className={s.text} href={data.demo ? "/pilot/" : "/account/"}>

@@ -51,7 +51,7 @@ const labels: Record<Space, [string, string]> = {
   ],
 };
 function Home({ done }: { done: string[] }) {
-  const { data } = useDesk();
+  const { data, login } = useDesk();
   const coach = data.account?.teacher;
   const count = done.length;
   const next = lessons.find((l) => !done.includes(l.id)) ?? lessons[0];
@@ -82,9 +82,9 @@ function Home({ done }: { done: string[] }) {
                 : "Meet your study partner"}
           </span>
           <h1>
-            {coach ? "What needs" : "Let’s try"}
+            {coach ? "What needs" : "Your learning"}
             <br />
-            <em>{coach ? "explaining?" : "something."}</em>
+            <em>{coach ? "explaining?" : "lab."}</em>
           </h1>
           <p>
             {coach
@@ -134,25 +134,27 @@ function Home({ done }: { done: string[] }) {
         </Link>
       )}
       <div className={s.tiles}>
-        {order.map((key) => (
-          <Link href={path(key)} key={key}>
-            <Badge kind={key} />
-            <h2>{labels[key][0]}</h2>
-            <p>{labels[key][1]}</p>
-            <b aria-hidden="true">
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-              >
-                <path d="M4 16 16 4M4 4h12v12" />
-              </svg>
-            </b>
-          </Link>
-        ))}
+        {order
+          .filter((key) => login || !["rooms", "studio"].includes(key))
+          .map((key) => (
+            <Link href={path(key)} key={key}>
+              <Badge kind={key} />
+              <h2>{labels[key][0]}</h2>
+              <p>{labels[key][1]}</p>
+              <b aria-hidden="true">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                >
+                  <path d="M4 16 16 4M4 4h12v12" />
+                </svg>
+              </b>
+            </Link>
+          ))}
       </div>
     </>
   );
@@ -226,7 +228,11 @@ export function Lab({
             <span className={s.kicker}>Learning lab</span>
             <nav ref={navigation} aria-label="Learning lab">
               {spaces
-                .filter(([key]) => key !== "review" || account?.moderator)
+                .filter(
+                  ([key]) =>
+                    (key !== "review" || account?.moderator) &&
+                    (login || !["rooms", "studio"].includes(key)),
+                )
                 .map(([key, label]) => (
                   <Link
                     className={s.navItem}
@@ -238,23 +244,37 @@ export function Lab({
                     {label}
                   </Link>
                 ))}
+              <Link href="/questions/" className={s.navItem}>
+                <Badge kind="match" />
+                Questions
+              </Link>
             </nav>
             <div className={s.bank}>
               <b>
                 {account
                   ? account.credits +
                     (account.credits === 1 ? " credit" : " credits")
-                  : "Guest practice"}
+                  : login
+                    ? "Guest practice"
+                    : "Device practice"}
               </b>
               <p>
                 {account
                   ? "Earn one for approved work. Spend one on a teacher’s challenge. No cash value."
-                  : "Sign in for return challenges, live practice and credit swaps."}
+                  : login
+                    ? "Sign in for return challenges, live practice and credit swaps."
+                    : "This browser keeps your practice record. Ask the community for help with a topic."}
               </p>
               <Link
-                href={account ? (data.demo ? "/pilot/" : "/account/") : login}
+                href={
+                  account
+                    ? data.demo
+                      ? "/pilot/"
+                      : "/account/"
+                    : login || "/questions/"
+                }
               >
-                {account ? "My account" : "Sign in"} →
+                {account ? "My account" : login ? "Sign in" : "Questions"} →
               </Link>
             </div>
           </aside>
@@ -263,14 +283,18 @@ export function Lab({
               <span>
                 {account
                   ? (data.demo ? "Local demo · " : "") + account.role
-                  : "Guest · local practice"}
+                  : login
+                    ? "Guest practice"
+                    : "Device practice"}
               </span>
-              <Link href={account ? path("passport") : login}>
+              <Link href={account || !login ? path("passport") : login}>
                 {account
                   ? account.credits +
                     (account.credits === 1 ? " credit" : " credits") +
                     " · My work"
-                  : "Sign in to save"}{" "}
+                  : login
+                    ? "Sign in to save"
+                    : "Skill Passport"}{" "}
                 →
               </Link>
             </div>
@@ -291,8 +315,20 @@ export function Lab({
               </>
             )}
             {space === "exam" && <Exam />}
-            {space === "studio" && <Studio />}
-            {space === "rooms" && <Rooms />}
+            {!login && ["studio", "rooms"].includes(space) && (
+              <section className={s.panel}>
+                <h2>Shared practice is unavailable</h2>
+                <p>
+                  Join a community discussion or review a topic at your own
+                  pace.
+                </p>
+                <Link className={s.text} href="/questions/">
+                  Browse questions →
+                </Link>
+              </section>
+            )}
+            {login && space === "studio" && <Studio />}
+            {login && space === "rooms" && <Rooms />}
             {space === "review" && <Review />}
           </div>
         </div>

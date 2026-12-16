@@ -64,7 +64,7 @@ export default async function AdminPage({ searchParams }: {
         <a href="#activity"><strong>Log</strong><span>Recent activity</span></a>
       </nav>
 
-      <Link className="button button-dark" href="/lab/review/">Review lessons, projects and flags →</Link>
+      <div className="account-actions"><Link className="button button-dark" href="/takeoveradmin/questions/">Review questions and answers</Link><Link className="text-link" href="/lab/review/">Review lessons and projects →</Link></div>
       <div className="pilot-workspace-grid">
         <section className="pilot-panel" id="reports">
           <h2>Student and tutor reports</h2>

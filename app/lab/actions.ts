@@ -2,9 +2,7 @@
 import { labSession } from "@/lib/lab/server";
 import { RuleError, type Task } from "@/lib/lab/store";
 
-export async function labAction(
-  task: Task,
-): Promise<{
+export async function labAction(task: Task): Promise<{
   ok: boolean;
   message: string;
   options?: string[];
@@ -12,7 +10,12 @@ export async function labAction(
 }> {
   try {
     const session = await labSession();
-    if (!session?.member)
+    if (!session)
+      return {
+        ok: false,
+        message: "Your device record is available in the passport.",
+      };
+    if (!session.member)
       return { ok: false, message: "Sign in to save or share work." };
     if (!task || typeof task !== "object" || JSON.stringify(task).length > 6000)
       throw new RuleError("Invalid submission.");

@@ -48,7 +48,7 @@ export default async function AccountPage({ searchParams }: {
     <AccountShell title="Your Skill Swapper account" description={user.email ?? "Verified account"}>
       <div className="account-actions">
         <Link className="button button-dark" href={role==="tutor"?"/lab/studio/":"/lab/"}>{role==="tutor"?"Teacher Studio":"My learning lab"} →</Link>
-        <Link className="text-link" href="/lab/passport/">Skill Passport</Link>
+        <Link className="text-link" href="/questions/?sort=mine">My questions and answers</Link><Link className="text-link" href="/lab/passport/">Skill Passport</Link>
         <Link className="text-link" href="/lab/rooms/">Live practice</Link>
       </div>
       {message && <p className="pilot-notice" role="status">{message}</p>}

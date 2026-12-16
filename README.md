@@ -1,6 +1,24 @@
 # Skill Swapper
 
-Teach Pip a topic, try a different explanation, then see what you can still solve two days later. This version runs on one local machine. Use Node.js 22.13 or newer. Stop any older server with Ctrl+C before switching modes.
+Teach Pip a topic, try a different explanation, then see what you can still solve two days later. Run locally with sample accounts or connect a Supabase development project. Use Node.js 22.13 or newer. Stop any older server with Ctrl+C before switching modes.
+
+## Community questions
+
+Anyone can read published questions and answers at [Questions](http://localhost:3000/questions/). A verified account is required to contribute. Private lesson requests, tutor applications and practice notes are never imported. Approved tutors appear under a public alias in [Explore tutors](http://localhost:3000/explore/) only when they have published answers.
+
+1. As Learner, open [Ask a question](http://localhost:3000/questions/ask/). Choose **Open challenge** to give readers two competing predictions. New posts remain private to the author and independent reviewers until approved. **My posts** shows their status.
+2. As Admin, visit [Question review](http://localhost:3000/takeoveradmin/questions/). Check the reasoning and look for sensitive details or abuse. Approve or decline. Moderators cannot decide their own posts. A connected admin needs a verified account and MFA.
+3. As Tutor, choose one prediction and post an explanation, counterexample or experiment. Have an admin review that answer. Sign out to verify the public view. A contributor can withdraw their own posts. Withdrawing a question removes its discussion from all public lists.
+4. As the question author, accept the most helpful answer. Use **Report** to flag privacy issues, abuse, spam or misleading content. Reports go to reviewers. Reviewers can dismiss a report or hide the post. Hiding a question hides its answers, including in tutor search.
+
+Each member can vote once per post and cannot vote for themselves. Readers who make a prediction and the question author can see the distribution after three predictions. Predictions are independent of voting and cannot be changed. The local role demo has one member per role. A member-authored challenge therefore needs more distinct accounts than the demo provides to show the distribution. Try a Skill Swapper starter challenge with all three demo roles instead.
+
+### Local and connected modes
+
+- **Local demo** uses embedded PostgreSQL under `.pilot-data/questions-v1`. It runs the same migrations as the connected board with synthetic identities. Initial startup can take a few seconds. Use a single server and invented data only. No external database is needed for `npm run demo`.
+- **Supabase** uses the public project URL, publishable key, and the current user's session. Apply [202612160005_community_questions.sql](supabase/migrations/202612160005_community_questions.sql) once after the earlier migrations, then run `npm run check:questions` for a read-only check of the guest feed. The migration creates a restricted schema, two database functions and three authored starter questions. The local demo never copies data to Supabase.
+- **Moderation** is manual. Text checks and posting limits reduce spam but cannot identify every unsafe submission. Arrange coverage for reports, appeals, data retention and safeguarding before inviting students. Withdrawing and hiding are visibility controls. They do not erase records.
+- **Hosting** requires a server-capable deployment and an exact HTTPS origin. The question board uses Supabase across instances. The separate Learning Lab defaults to device practice on HTTPS. To enable its shared activities on a single persistent Node host, set `SKILL_SWAPPER_LAB_DIRECTORY` to a private, pre-existing absolute directory outside the site tree with owner-only permissions (0700). Back it up and test restoration. For multi-instance or ephemeral hosting, leave this unset until the shared lab uses central storage. Never expose the local server or the demo database.
 
 ## Start the role demo
 
@@ -41,7 +59,7 @@ npm run typecheck
 npm run build
 ```
 
-The tests use an in-memory database and local fixtures. They do not contact Supabase or send emails. To run the original fixed local accounts on a fresh clone with no environment file, use `npm run setup:local` once, then `npm run dev`. If you already have a Supabase environment file, use `npm run demo` for the role demo.
+The tests use in-memory SQLite and PostgreSQL databases and local fixtures. They do not contact Supabase or send emails. To run the original fixed local accounts on a fresh clone with no environment file, use `npm run setup:local` once, then `npm run dev`. If you already have a Supabase environment file, use `npm run demo` for the role demo.
 
 ## Try the booking simulation
 
@@ -69,13 +87,13 @@ For a low-cost start, run the full workflow locally and run an invite-only free 
 
 Stop the role demo. To test learner and tutor accounts with Supabase, use your existing development settings and run `npm run dev`. The lab uses the verified Supabase identity on localhost. The pilot passwords work only in demo mode.
 
-1. Use a Supabase development project. In its SQL Editor, run any pending files in `supabase/migrations/` in filename order. After `202612150001_marketplace_accounts.sql`, run `202612150002_remove_adult_attestation.sql` and `202612150003_require_verified_email.sql` if they are pending. Then apply [202612160004_independent_tutor_review.sql](supabase/migrations/202612160004_independent_tutor_review.sql) once. This database rule prevents an admin from deciding their own tutor application, including through direct database API calls. Pulling from GitHub does not update the hosted database.
+1. Use a Supabase development project. In its SQL Editor, run any pending files in `supabase/migrations/` in filename order. After `202612150001_marketplace_accounts.sql`, run `202612150002_remove_adult_attestation.sql` and `202612150003_require_verified_email.sql` if they are pending. Then apply [202612160004_independent_tutor_review.sql](supabase/migrations/202612160004_independent_tutor_review.sql) once. This database rule prevents an admin from deciding their own tutor application, including through direct database API calls. Finally run [202612160005_community_questions.sql](supabase/migrations/202612160005_community_questions.sql) once for the public board. Pulling from GitHub does not update the hosted database.
 2. Open `.env.local` in the repository root with `nano .env.local` or your preferred editor. Add the four variables from `.env.example` to the file and preserve any local pilot entries. Copy the Project URL and **publishable** key from Supabase **Connect** into `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` exactly as named. Generate `ACCOUNT_RECOVERY_SECRET` with `node -p "require('node:crypto').randomBytes(32).toString('hex')"` and keep it private. Set `SKILL_SWAPPER_ORIGIN` to the exact origin you open in your browser, usually `http://localhost:3000`. In Nano, press Ctrl+O, Enter, and Ctrl+X to save and exit.
 3. In Supabase **Authentication → Sign In / Providers**, allow email signup, keep **Confirm email** enabled, and keep anonymous sign-ins off. In the Email provider, choose a code length of 6 to 10 digits and set **Email OTP expiration** to 600 seconds for the test. This expiration setting also applies to password reset links. In **URL Configuration**, set **Site URL** to your app origin and allow that origin's `/account/reset/` URL. Set both code templates and keep the reset link as shown below.
 4. Start `npm run dev`. In a second terminal from the repository root, run `npm run check:auth`. It checks Supabase Auth settings, the signup form, and sign-in enforcement on `/account/` and `/takeoveradmin/` without printing credentials or sending email.
 5. Under **Create an account** at `/sign-in/`, choose Learner and request a code for a test address. With Mailtrap Sandbox SMTP, open the newest matching email inside the sandbox. Paste the full code, including leading zeros, into the same browser tab. Avoid opening a second request in another tab. Save a private learning request, then sign out and choose **Email me a code** to sign in again. Repeat with a second test email as a tutor to exercise applications. Accounts that already have a password can still sign in with it.
 
-On `/sign-in/`, **Sign in** and **Create an account** indicate that the app has accepted the four settings. If you see **Open the local pilot**, make sure you saved all four values in the repository’s `.env.local` and restarted the dev server. Check the variable names against `.env.example` and remove any `NEXT_PUBLIC_` prefixes from the two Supabase names.
+On `/sign-in/`, **Sign in** and **Create an account** indicate that the app has accepted the four settings. If you see **Sign in to demo**, make sure you saved all four values in the repository’s `.env.local` and restarted the dev server. Check the variable names against `.env.example` and remove any `NEXT_PUBLIC_` prefixes from the two Supabase names.
 
 If the signup form still shows an age checkbox, that browser is reaching an older build. Stop the server with Ctrl+C in its terminal. From your Git clone, switch to `main` and restart after pulling the update.
 

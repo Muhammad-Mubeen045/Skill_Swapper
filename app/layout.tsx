@@ -6,9 +6,9 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Skill Swapper — learn exactly what you need",
+  title: "Skill Swapper | Questions, lessons and live practice",
   description:
-    "Find focused live lessons with a tutor who fits your topic, schedule, and budget.",
+    "Ask questions, compare explanations from tutors and practise with Pip.",
 };
 
 export default function RootLayout({

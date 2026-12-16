@@ -24,7 +24,7 @@ export async function MarketplaceAdmin({ notice }: { notice?: string }) {
       {notice === "decision-saved" && <p className="pilot-notice" role="status">Application decision recorded.</p>}
       {notice === "invalid-decision" && <p className="pilot-notice" role="alert">Choose a decision and add a reason of 5 to 300 characters.</p>}
       {notice === "decision-failed" && <p className="pilot-notice" role="alert">Could not save the decision. Check whether another admin already reviewed it.</p>}
-      <Link className="button button-dark" href="/lab/review/">Review lessons, projects and flags →</Link>
+      <div className="account-actions"><Link className="button button-dark" href="/takeoveradmin/questions/">Review questions and answers</Link><Link className="text-link" href="/lab/review/">Review lessons and projects →</Link></div>
       <div className="pilot-workspace-grid">
         <section className="pilot-panel">
           <h2>Tutor applications</h2>

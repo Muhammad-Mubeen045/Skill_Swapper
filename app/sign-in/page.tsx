@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { accountClient } from "@/lib/accounts/server";
 import { Brand } from "@/components/Brand";
 import { accountConfig } from "@/lib/accounts/config";
 import { registerAccount, requestSignInCode, signInAccount } from "@/app/account/actions";
@@ -7,7 +9,7 @@ import { registerAccount, requestSignInCode, signInAccount } from "@/app/account
 export const metadata: Metadata = {
   title: "Account access | Skill Swapper",
   description:
-    "Check account availability and explore the Skill Swapper preview.",
+    "Sign in or join Skill Swapper to ask questions, answer and practise.",
   robots: { index: false, follow: false },
 };
 
@@ -25,6 +27,11 @@ export default async function SignInPage({ searchParams }: {
 }) {
   const enabled = Boolean(accountConfig());
   const { notice, method } = await searchParams;
+  if (enabled && !notice && !method) {
+    const client = await accountClient();
+    const {data:{user}}=await client.auth.getUser();
+    if (user?.email_confirmed_at && !user.is_anonymous) redirect("/account/");
+  }
   const message = notice && Object.hasOwn(notices, notice) ? notices[notice] : null;
   return (
     <main className="login-page">
@@ -44,7 +51,7 @@ export default async function SignInPage({ searchParams }: {
         </div>
         <div className="login-form-wrap">
           <h1>
-            Account access<span>.</span>
+            Your account<span>.</span>
           </h1>
           {message && <p className="pilot-notice" role="status">{message}</p>}
           {enabled ? (
@@ -81,9 +88,9 @@ export default async function SignInPage({ searchParams }: {
             </div>
           ) : (
             <>
-              <p className="login-intro">Use the local pilot to test learner, tutor, and admin workflows with generated accounts.</p>
+              <p className="login-intro">Use the learner, tutor or admin password from your local demo.</p>
               <div className="account-actions">
-                <Link className="button button-dark" href="/pilot/">Open the local pilot</Link>
+                <Link className="button button-dark" href="/pilot/">Sign in to demo</Link>
                 <Link className="login-explore" href="/request">Draft a learning request</Link>
               </div>
             </>

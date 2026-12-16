@@ -44,7 +44,7 @@ export async function proxy(request: NextRequest) {
   let response = forward();
   if (
     config &&
-    /^\/(sign-in|account|takeoveradmin|lab|teach)(\/|$)/.test(
+    /^\/(sign-in|account|takeoveradmin|lab|teach|questions|explore)(\/|$)/.test(
       request.nextUrl.pathname,
     )
   ) {
