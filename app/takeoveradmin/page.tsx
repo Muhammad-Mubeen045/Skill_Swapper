@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { accountConfig } from "@/lib/accounts/config";
@@ -63,6 +64,7 @@ export default async function AdminPage({ searchParams }: {
         <a href="#activity"><strong>Log</strong><span>Recent activity</span></a>
       </nav>
 
+      <Link className="button button-dark" href="/lab/review/">Review lessons, projects and flags →</Link>
       <div className="pilot-workspace-grid">
         <section className="pilot-panel" id="reports">
           <h2>Student and tutor reports</h2>

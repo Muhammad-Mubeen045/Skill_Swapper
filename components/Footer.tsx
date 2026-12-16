@@ -10,7 +10,7 @@ export function Footer() {
           <p>Online tutoring for school, college, and university.</p>
         </div>
         <div className="footer-links">
-          <Link href="/explore">Explore tutors</Link>
+          <Link href="/lab/">Learning lab</Link><Link href="/#how-it-works">How it works</Link><Link href="/explore">Explore tutors</Link>
           <Link href="/request">Draft a request</Link>
           <Link href="/sign-in">Account access</Link>
         </div>

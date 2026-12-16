@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { lessonPath, lessons, type Lesson } from "@/lib/pip/lessons";
 import { finish, completed } from "@/lib/pip/progress";
+import { SaveRound } from "../lab/SaveRound";
 import { Pip } from "./Pip";
 import { Experiment } from "./Experiment";
 import s from "./LessonRoom.module.css";
@@ -78,6 +79,7 @@ export function LessonRoom({
   const [saved, setSaved] = useState(false);
   const [next, setNext] = useState("");
   const [words, setWords] = useState("");
+  const submitted = useRef<number[]>([]);
   const title = useRef<HTMLHeadingElement>(null);
   const test = lesson.tests[variant];
   const answers = [lesson.choices, lesson.reasons, test.answers][step];
@@ -103,6 +105,7 @@ export function LessonRoom({
             ? test.explain
             : "Try applying this rule. " + lesson.rule;
   function select(i: number) {
+    submitted.current[step]=i;
     setChoice(i);
     if (step === 2 && i === right) {
       const ok = finish(lesson, variant);
@@ -236,6 +239,7 @@ export function LessonRoom({
                     ? "Round complete. Progress saved in this browser."
                     : "Round complete. This browser couldn’t save progress."}
                 </small>
+                <SaveRound steps={submitted.current} lesson={lesson} variant={variant}/>
                 {words.trim() && (
                   <details className={s.words}>
                     <summary>Compare your explanation</summary>
@@ -277,6 +281,7 @@ export function LessonRoom({
                     Draft a tutor question →
                   </Link>
                 </div>
+                {choice!==-1 && !correct&&<p><Link className="text-link" href={"/lab/match/?topic="+lesson.id}>Explain it another way →</Link></p>}
                 {hint && !correct && (
                   <div className={s.hint}>
                     <span lang={urdu ? "ur-Latn" : "en"}>

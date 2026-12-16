@@ -83,6 +83,7 @@ export default async function PilotPage({ searchParams }: {
       description="Use the sample lessons to try reports and reviews. All payments here are simulated."
     >
       {workspaceMessage && <p className="pilot-notice" role="status">{workspaceMessage}</p>}
+      <Link href={role==="tutor"?"/lab/studio/":"/lab/"} className="button button-dark">{role==="tutor"?"Open Teacher Studio":"Open learning lab"} →</Link>
       <div className="pilot-workspace-grid">
         <section className="pilot-panel">
           <h2>Sample bookings</h2>

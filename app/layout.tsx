@@ -3,6 +3,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Skill Swapper — learn exactly what you need",

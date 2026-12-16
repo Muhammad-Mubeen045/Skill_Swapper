@@ -1,16 +1,49 @@
-# Skill Swapper local pilot
+# Skill Swapper
 
-Use Node.js 22.13 or newer. Stop any earlier Skill Swapper server with Ctrl+C, then open a terminal in this extracted project folder.
+Teach Pip a topic, try a different explanation, then see what you can still solve two days later. This version runs on one local machine. Use Node.js 22.13 or newer. Stop any older server with Ctrl+C before switching modes.
+
+## Start the role demo
+
+From your existing Git clone, run the following commands.
 
 ```bash
+git pull --ff-only
 npm ci
-npm run setup:local
-npm run dev
+npm run demo
 ```
 
-Keep the generated passwords from the setup command. The server binds to 127.0.0.1. Use the password for the role you select at [Local account access](http://localhost:3000/pilot/). The admin dashboard is at [Takeover Admin](http://localhost:3000/takeoveradmin/). Sign out to switch accounts. If port 3000 is occupied, run `npm run dev -- --port 3001` and use `http://localhost:3001/takeoveradmin/`.
+Open [Local account access](http://localhost:3000/pilot/) and use the temporary password printed in the terminal for each role. The server listens on 127.0.0.1. The demo leaves your Supabase settings untouched and sends no emails. Passwords change each time the server starts. Data persists for the same three sample identities, so use invented examples only. Use separate browser profiles to try several roles at once, or sign out before switching roles.
 
-## Try the workflow
+| Try it | What to do |
+|---|---|
+| [Learning lab](http://localhost:3000/lab/) | Choose a subject in Find my teacher. Read three explanations, pick the clearest one and see who wrote it. Sample tutors are labelled. Switch between basics, visual explanations, everyday examples, Roman Urdu and exam practice. |
+| [Skill Passport](http://localhost:3000/lab/passport/) | Sign in as Learner, complete [Pizza fractions](http://localhost:3000/teach/pizza/), then return in 48 hours for a different question. A missed answer schedules a new problem one hour later. Print your practice record or save it as a PDF. |
+| [Campus café](http://localhost:3000/lab/mission/) | Teach a topic in maths, science, English or programming to unlock its tool. Vary the chai price, write a pickup sign, trace a loop or work out a delivery time. Submit an original proposal for one of four roles. When all four are approved the group can print its plan. |
+| [Mistake Museum](http://localhost:3000/lab/museum/) | Correct a common mistake or submit a question, two possible answers and a short explanation. Museum questions cost no credits. |
+| [Exam room](http://localhost:3000/lab/exam/) | Pick up to four topics, try a diagnostic and review your weakest topics first. Take a timed mock with different questions. The plan lasts for the current tab session. |
+| [Live practice](http://localhost:3000/lab/rooms/) | Request a group lesson as Learner. As Tutor, open a room. Join as Learner, answer, then advance as Tutor. Rooms hold 12 learners for 30 minutes. An active tab updates every six seconds. These are text quizzes with no video or private chat. |
+| [Teacher Studio](http://localhost:3000/lab/studio/) | Open a topic from the weekly requests and submit a lesson with a practice question. Track first answers and the first return answer after 48 hours. The first teacher challenge a learner solves before finishing that topic with Pip is the one linked to the return result. Use these figures for personal practice only. |
+| [Admin](http://localhost:3000/takeoveradmin/) | Open the review desk, check the full submission and approve or decline it. A report hides the item for its reporter. Admins can dismiss reports or hide the item for everyone. A reviewer cannot approve their own work. |
+
+### Credits and privacy
+
+- Each account starts with two practice credits. Approval earns the author one credit. Opening a teacher’s extra challenge transfers one credit to that teacher once. Reopening is free. Credits cannot be purchased, withdrawn or exchanged for cash.
+- Learners can practise the built-in lessons as guests. Completion flags and the last chosen sample style are shared by people using the same browser profile. Signed-in passport records are separate per account. Typed practice explanations stay on the device. Submitted content goes to a reviewer and approved entries appear under aliases.
+- The demo shows individual sample counts. Connected accounts require three requests for the weekly topic chart and three opens or returns for the corresponding outcome counts. The thresholds reduce disclosure, but do not guarantee anonymity in small groups.
+- The lab stores data on the local machine in a separate SQLite file per demo or Supabase project under `.pilot-data/`. This directory includes user identifiers, answers and moderation records. Keep it private and out of Git. The demo server generates new sign-in credentials on restart. Restarting does not erase the database.
+- This is a local pilot. Use a separate development project with test identities. Do not expose the dev server to the internet. Shared storage, retention and deletion policies, abuse response, verified guardian workflows and a review of production access controls are required before opening this to the public.
+
+### Run checks
+
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+The tests use an in-memory database and local fixtures. They do not contact Supabase or send emails. To run the original fixed local accounts on a fresh clone with no environment file, use `npm run setup:local` once, then `npm run dev`. If you already have a Supabase environment file, use `npm run demo` for the role demo.
+
+## Try the booking simulation
 
 1. Sign in as the learner. On booking SS-101, simulate a failed payment, then retry a successful payment. Submit a report or review the completed lesson SS-102.
 2. Sign in as the tutor and submit a separate report. Each role can see its own reports. The two sample roles share the same fixture bookings.
@@ -34,13 +67,13 @@ For a low-cost start, run the full workflow locally and run an invite-only free 
 
 ## Connect real accounts on localhost
 
-The local demo uses `setup:local`. To test learner and tutor accounts, connect a separate Supabase development project. Use test users and sample data.
+Stop the role demo. To test learner and tutor accounts with Supabase, use your existing development settings and run `npm run dev`. The lab uses the verified Supabase identity on localhost. The pilot passwords work only in demo mode.
 
-1. Use a Supabase development project. In its SQL Editor, run any pending files in `supabase/migrations/` in filename order. After `202612150001_marketplace_accounts.sql`, run `202612150002_remove_adult_attestation.sql` and `202612150003_require_verified_email.sql` if they are pending. The last migration requires a confirmed email for private marketplace data and admin membership checks.
+1. Use a Supabase development project. In its SQL Editor, run any pending files in `supabase/migrations/` in filename order. After `202612150001_marketplace_accounts.sql`, run `202612150002_remove_adult_attestation.sql` and `202612150003_require_verified_email.sql` if they are pending. Then apply [202612160004_independent_tutor_review.sql](supabase/migrations/202612160004_independent_tutor_review.sql) once. This database rule prevents an admin from deciding their own tutor application, including through direct database API calls. Pulling from GitHub does not update the hosted database.
 2. Open `.env.local` in the repository root with `nano .env.local` or your preferred editor. Add the four variables from `.env.example` to the file and preserve any local pilot entries. Copy the Project URL and **publishable** key from Supabase **Connect** into `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` exactly as named. Generate `ACCOUNT_RECOVERY_SECRET` with `node -p "require('node:crypto').randomBytes(32).toString('hex')"` and keep it private. Set `SKILL_SWAPPER_ORIGIN` to the exact origin you open in your browser, usually `http://localhost:3000`. In Nano, press Ctrl+O, Enter, and Ctrl+X to save and exit.
-3. In Supabase **Authentication → Sign In / Providers**, allow email signup, keep **Confirm email** enabled, and keep anonymous sign-ins off. In the Email provider, use a six-digit OTP and set **Email OTP expiration** to 600 seconds for the test. This expiration setting also applies to password reset links. In **URL Configuration**, set **Site URL** to your app origin and allow that origin's `/account/reset/` URL. Set both code templates and keep the reset link as shown below.
+3. In Supabase **Authentication → Sign In / Providers**, allow email signup, keep **Confirm email** enabled, and keep anonymous sign-ins off. In the Email provider, choose a code length of 6 to 10 digits and set **Email OTP expiration** to 600 seconds for the test. This expiration setting also applies to password reset links. In **URL Configuration**, set **Site URL** to your app origin and allow that origin's `/account/reset/` URL. Set both code templates and keep the reset link as shown below.
 4. Start `npm run dev`. In a second terminal from the repository root, run `npm run check:auth`. It checks Supabase Auth settings, the signup form, and sign-in enforcement on `/account/` and `/takeoveradmin/` without printing credentials or sending email.
-5. Choose Learner at `/sign-in/` and request a code using a Supabase project-team email. Enter the code in the same browser to finish creating the account. Save a private learning request, then sign out and use **Use an email code instead** to sign in again. Repeat with a second test email as a tutor to exercise applications. Accounts that already have a password can still sign in with it.
+5. Under **Create an account** at `/sign-in/`, choose Learner and request a code for a test address. With Mailtrap Sandbox SMTP, open the newest matching email inside the sandbox. Paste the full code, including leading zeros, into the same browser tab. Avoid opening a second request in another tab. Save a private learning request, then sign out and choose **Email me a code** to sign in again. Repeat with a second test email as a tutor to exercise applications. Accounts that already have a password can still sign in with it.
 
 On `/sign-in/`, **Sign in** and **Create an account** indicate that the app has accepted the four settings. If you see **Open the local pilot**, make sure you saved all four values in the repository’s `.env.local` and restarted the dev server. Check the variable names against `.env.example` and remove any `NEXT_PUBLIC_` prefixes from the two Supabase names.
 
@@ -67,7 +100,7 @@ Open [the local sign-in page](http://localhost:3000/sign-in/). The signup form a
 <a href="{{ .SiteURL }}/account/confirm/?type=recovery&amp;token_hash={{ .TokenHash }}">Reset password</a>
 ```
 
-Supabase sends and verifies the codes. The app keeps a short-lived browser cookie with the pending email, shows the same send response for eligible and ineligible addresses, and enforces a one-minute resend delay in that browser. Supabase's own send and verification limits still apply. Check **Auth Logs** for delivery failures. The built-in sender serves project team members and allows two messages an hour across the project. For external testers, connect a transactional SMTP provider with a verified sender and check **Authentication → Rate Limits** after enabling it. See the [Supabase SMTP guide](https://supabase.com/docs/guides/auth/auth-smtp).
+Supabase sends and verifies the codes. A signed HTTP-only cookie binds the pending email and a random request identifier to the browser. It expires after one hour. Code validity is determined separately by Supabase. A new request supersedes older tabs. The one-minute local resend delay supplements Supabase's send and verification limits. Check **Auth Logs** for delivery failures. Never share an OTP, SMTP password or recovery secret. The built-in sender is limited to project team addresses. For external testers, connect a transactional SMTP provider with a verified sender and check **Authentication → Rate Limits** after enabling it. See the [Supabase SMTP guide](https://supabase.com/docs/guides/auth/auth-smtp).
 
 ### Give yourself administrator access
 
@@ -96,7 +129,7 @@ Open the homepage and choose a lesson, or go to [Pizza fractions](http://localho
 
 Each lesson has three final problems. Finishing a round saves a completion flag for this browser. The homepage suggests an untaught topic, and reopening a lesson from its card picks the first unfinished round. “Pass the pencil” lets you choose a round to play on the same computer or copy a link. Localhost links require a local server at the same address on the receiving device. Try “Draft a tutor question” at each step to see the different editable questions. Saving explicitly replaces any previous browser draft.
 
-The feature uses authored problems with instant feedback. It requires no account, external APIs, database migrations or new dependencies. Run the content and progress checks with Node.js 22.13 or newer.
+Guest practice uses authored problems with instant feedback. Signed-in progress is also saved to the local lab for the return challenge. Run the content and progress checks with Node.js 22.13 or newer.
 
 ```bash
 node --experimental-strip-types --test tests/pip.test.mjs

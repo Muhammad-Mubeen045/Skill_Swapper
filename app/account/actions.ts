@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
+import { emailCodeValue } from "@/lib/accounts/code-value";
 import { accountConfig } from "@/lib/accounts/config";
 import { clearEmailCode, pendingEmailCode, registrationRole, rememberEmailCode, validEmail } from "@/lib/accounts/email-code";
 import { clearRecovery, issueRecovery, validRecovery } from "@/lib/accounts/recovery";
@@ -28,11 +29,17 @@ async function sendEmailCode(email: string, role?: ReturnType<typeof registratio
   }
   const client = await accountClient(true);
   // Use the same response for every address. Supabase logs provide delivery details.
-  await client.auth.signInWithOtp({
+  const { error } = await client.auth.signInWithOtp({
     email,
     options: { shouldCreateUser: Boolean(role), data: role ? { account_role: role } : undefined },
   });
+  if (error && process.env.NODE_ENV === "development") {
+    console.warn("Email code request failed", { status: error.status, code: error.code });
+  }
   await rememberEmailCode(email, role, requestedAt);
+  if (error && (error.status === 429 || (error.status ?? 0) >= 500 || !error.status)) {
+    redirect(error.status === 429 ? "/account/verify/?notice=too-many-attempts" : "/account/verify/?notice=send-failed");
+  }
   redirect("/account/verify/?notice=sent");
 }
 
@@ -58,8 +65,9 @@ export async function resendEmailCode() {
 export async function verifyEmailCode(form: FormData) {
   const pending = await pendingEmailCode();
   if (!pending) redirect("/sign-in/?method=code");
-  const token = field(form, "code");
-  if (!/^\d{6}$/.test(token)) redirect("/account/verify/?notice=code-format");
+  if (form.get("challenge") !== pending.challenge) redirect("/account/verify/?notice=changed");
+  const token = emailCodeValue(field(form, "code"));
+  if (!token) redirect("/account/verify/?notice=code-format");
 
   const client = await accountClient(true);
   const { data, error } = await client.auth.verifyOtp({ email: pending.email, token, type: "email" });
@@ -198,8 +206,9 @@ export async function createLearningRequest(form: FormData) {
 }
 
 export async function decideTutorApplication(form: FormData) {
-  const { client } = await requireMarketplaceAdmin(true);
+  const { client, user } = await requireMarketplaceAdmin(true);
   const id = field(form, "user_id");
+  if (id.toLowerCase() === user.id) redirect("/takeoveradmin/?notice=independent-review");
   const decision = field(form, "decision");
   const note = field(form, "note");
   if (!uuidPattern.test(id) || !["approved", "declined"].includes(decision) ||

@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountShell } from "@/components/AccountShell";
 import { requireMarketplaceAdmin } from "@/lib/accounts/server";
 import { decideTutorApplication } from "@/app/account/actions";
 
 export async function MarketplaceAdmin({ notice }: { notice?: string }) {
-  const { client } = await requireMarketplaceAdmin();
+  const { client, user } = await requireMarketplaceAdmin();
   const level = await client.auth.mfa.getAuthenticatorAssuranceLevel();
   if (level.error || level.data.currentLevel !== "aal2" || level.data.nextLevel !== "aal2") {
     redirect("/account/security/");
@@ -19,9 +20,11 @@ export async function MarketplaceAdmin({ notice }: { notice?: string }) {
 
   return (
     <AccountShell title="Marketplace admin" description="Review tutor applications and see the decisions recorded by administrators.">
+      {notice === "independent-review" && <p className="pilot-notice" role="alert">Another administrator must review your application.</p>}
       {notice === "decision-saved" && <p className="pilot-notice" role="status">Application decision recorded.</p>}
       {notice === "invalid-decision" && <p className="pilot-notice" role="alert">Choose a decision and add a reason of 5 to 300 characters.</p>}
       {notice === "decision-failed" && <p className="pilot-notice" role="alert">Could not save the decision. Check whether another admin already reviewed it.</p>}
+      <Link className="button button-dark" href="/lab/review/">Review lessons, projects and flags →</Link>
       <div className="pilot-workspace-grid">
         <section className="pilot-panel">
           <h2>Tutor applications</h2>
@@ -32,7 +35,8 @@ export async function MarketplaceAdmin({ notice }: { notice?: string }) {
               <div className="pilot-row-head"><h3>{application.subject}</h3><span className="pilot-badge">{application.status}</span></div>
               <p>{application.introduction}</p>
               <p className="pilot-reference">Applicant {application.user_id}</p>
-              {application.status === "pending" && (
+              {application.status === "pending" && application.user_id === user.id && <p>Another administrator must review your application.</p>}
+              {application.status === "pending" && application.user_id !== user.id && (
                 <form className="pilot-form" action={decideTutorApplication}>
                   <input type="hidden" name="user_id" value={application.user_id} />
                   <label>Decision

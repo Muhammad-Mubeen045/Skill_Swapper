@@ -42,6 +42,7 @@ export function SiteNav() {
           aria-label="Main navigation"
           id="main-navigation"
         >
+          <Link href="/lab/" className={pathname.startsWith("/lab")?"active":""} onClick={()=>setMenuOpen(false)}>Learning lab</Link>
           <Link href="/#teach" onClick={() => setMenuOpen(false)}>
             Teach Pip
           </Link>
@@ -61,9 +62,6 @@ export function SiteNav() {
           >
             Draft a request
           </Link>
-          <a href="/#how-it-works" onClick={() => setMenuOpen(false)}>
-            How it works
-          </a>
           <Link
             className="nav-sign-in"
             href="/sign-in"

@@ -1704,3 +1704,12 @@ select:focus-visible {
     display: none;
   }
 }
+@media(min-width:761px) and (max-width:930px){
+.nav-inner{width:calc(100% - 36px)}
+.nav-links{font-size:.79rem;gap:14px}
+.nav-links>a[href="/#teach"]{display:none}
+}
+@media(max-width:520px){
+ .pilot-header .shell {flex-wrap:wrap;gap:8px;padding-block:12px}
+ .pilot-header-actions{flex-wrap:wrap}
+}

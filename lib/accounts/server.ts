@@ -24,7 +24,7 @@ export async function accountClient(writeCookies = false) {
 export async function requireAccount(writeCookies = false) {
   const client = await accountClient(writeCookies);
   const { data: { user }, error } = await client.auth.getUser();
-  if (error || !user || !user.email_confirmed_at) redirect("/sign-in/?notice=sign-in-required");
+  if (error || !user || user.is_anonymous || !user.email_confirmed_at) redirect("/sign-in/?notice=sign-in-required");
   return { client, user };
 }
 

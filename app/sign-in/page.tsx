@@ -49,12 +49,13 @@ export default async function SignInPage({ searchParams }: {
           {message && <p className="pilot-notice" role="status">{message}</p>}
           {enabled ? (
             <div className="account-forms">
-              {method === "code" ? (
+              {method !== "password" ? (
                 <form action={requestSignInCode} className="pilot-form">
                   <h2>Sign in with an email code</h2>
                   <label>Email<input type="email" name="email" maxLength={254} autoComplete="email" required /></label>
                   <button className="button button-dark" type="submit">Email me a code</button>
-                  <Link href="/sign-in/">Use a password</Link>
+                  <Link href="/sign-in/?method=password">Use a password</Link>
+                  <Link href="#register">New here? Create an account</Link>
                 </form>
               ) : (
                 <form action={signInAccount} className="pilot-form">

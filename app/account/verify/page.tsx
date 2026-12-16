@@ -14,7 +14,9 @@ export const metadata: Metadata = {
 };
 
 const notices: Record<string, string> = {
-  "code-format": "Enter all six digits from the latest email.",
+  "code-format": "Enter all the digits in your latest email.",
+  changed:"A newer request was made in another tab. Check the address and use the latest email.",
+  "send-failed":"We couldn’t reach the email service. Wait a minute and resend.",
   "invalid-code": "That code is incorrect, expired, or already used. Enter your latest code or request a new one.",
   "verification-failed": "We couldn’t complete verification. Try again shortly.",
   "too-many-attempts": "Too many attempts. Wait a few minutes before trying again.",
@@ -34,11 +36,13 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       {message && <p className="pilot-notice" role="status">{message}</p>}
       <section className="pilot-panel pilot-login pilot-form">
         <form className="pilot-form" action={verifyEmailCode}>
-          <label>Six-digit code
-            <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
+          <input type="hidden" name="challenge" value={pending.challenge} />
+          <label>Email verification code
+            <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={32} spellCheck={false} required />
           </label>
           <button type="submit" className="button button-dark">Verify and continue</button>
         </form>
+        <p>Paste the entire code, including any leading zeros.</p>
         <form action={resendEmailCode}>
           <button type="submit" className="button">Resend code</button>
         </form>

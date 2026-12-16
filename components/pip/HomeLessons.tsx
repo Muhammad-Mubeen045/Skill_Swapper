@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { lessons, lessonPath, type Lesson } from "@/lib/pip/lessons";
 import { completed } from "@/lib/pip/progress";
 import { SubjectMark } from "../SubjectMark";
+import { Badge } from "../lab/Badges";
 import { Pip } from "./Pip";
 import s from "./HomeLessons.module.css";
 
@@ -108,8 +109,8 @@ export function HomeLessons() {
                 {count ? "Next lesson" : "Teach Pip"}
                 <Arrow />
               </Link>
-              <Link className={s.alt} href="/explore">
-                Explore tutors <Arrow diagonal />
+              <Link className={s.alt} href="/lab/">
+                Learning lab <Arrow diagonal />
               </Link>
             </div>
             <p className={s.note}>
@@ -142,6 +143,11 @@ export function HomeLessons() {
           </Link>
         </div>
       </section>
+      <nav className={s.shortcuts} aria-label="Explore the learning lab">
+        <Link href="/lab/match/"><Badge kind="match"/><div><small>BEFORE YOU BOOK</small>Try a teaching style</div><Arrow diagonal/></Link>
+        <Link href="/lab/exam/"><Badge kind="exam"/><div><small>SHORT ON TIME?</small>Plan exam revision</div><Arrow diagonal/></Link>
+        <Link href="/lab/mission/"><Badge kind="mission"/><div><small>TEAM MISSION</small>Build a campus café</div><Arrow diagonal/></Link>
+      </nav>
       <section
         id="teach"
         className={s.library}

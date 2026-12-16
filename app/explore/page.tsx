@@ -130,6 +130,7 @@ export default function ExplorePage() {
               These are sample profiles and rates. Booking is in development.
             </p>
           </div>
+          <Link href="/lab/match/" className="button button-dark">Try an explanation before choosing a tutor →</Link>
           <div className="search-row">
             <label htmlFor="tutor-search">Search tutors and topics</label>
             <input

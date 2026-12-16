@@ -19,12 +19,12 @@ const credentials = {
   admin: process.env.PILOT_ADMIN_PASSWORD,
 };
 const credentialFormat = /^[0-9a-f]{32}:[0-9a-f]{128}$/;
-const sessionCookie = "skill-swapper-local-session";
+const sessionCookie = "skill-swapper-local-session" + (process.env.SKILL_DEMO ? "-"+process.env.SKILL_DEMO : "");
 const lifetimeSeconds = 8 * 60 * 60;
 const derive = promisify(scrypt);
 
 export async function requireLocalHost() {
-  if (accountConfig()?.secure) notFound();
+  if (accountConfig() || process.env.SUPABASE_URL || process.env.SKILL_SWAPPER_ORIGIN) notFound();
   const host = (await headers()).get("host");
   if (!host || !/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host)) notFound();
 }
@@ -33,7 +33,7 @@ export function localAccountsReady() {
   return roles.every((role) => credentialFormat.test(credentials[role] ?? ""));
 }
 
-const digest = (token: string) => createHash("sha256").update(token).digest("hex");
+const digest = (token: string) => createHash("sha256").update(process.env.SKILL_DEMO ?? "").update(token).digest("hex");
 
 export async function currentRole(): Promise<Role | null> {
   await requireLocalHost();
