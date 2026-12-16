@@ -4,6 +4,7 @@ import { filters, type Params } from "@/lib/questions/types";
 import { getFeed, signInPath } from "@/lib/questions/server";
 import {
   Byline,
+  SubjectTag,
   Frame,
   Pager,
   Unavailable,
@@ -35,7 +36,7 @@ export default async function Discussion({
     thread: id,
   };
   const data = await getFeed(f);
-  if (!data || data === "forbidden") return <Unavailable />;
+  if (typeof data === "string") return <Unavailable reason={data} />;
   const post = data.thread;
   if (!post) notFound();
   const login = data.signed ? null : signInPath();
@@ -50,7 +51,7 @@ export default async function Discussion({
         </div>
         <article className={s.panel}>
           <div className={s.row}>
-            <span className={s.tag}>{post.subject}</span>
+            <SubjectTag value={post.subject} />
             {post.style === "challenge" && (
               <span className={s.challenge}>Open challenge</span>
             )}
@@ -103,7 +104,12 @@ export default async function Discussion({
           </article>
         ))}
         <Pager filter={f} more={data.more} />
-        <Composer key={post.id} parent={post.id} login={login} />
+        <Composer
+          signIn={signInPath()}
+          key={post.id}
+          parent={post.id}
+          login={login}
+        />
       </div>
     </Frame>
   );

@@ -654,3 +654,10 @@
 }
 .lab .print{font-size:.84rem;color:#46565e;background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
 .lab .hero h1,.lab .header h1{font-size:clamp(2.4rem,4.3vw,4.1rem)}
+
+.pick > span {
+  font-size: .9rem;
+  line-height: 1.5;
+  color: #46605b;
+  font-weight: 500;
+}

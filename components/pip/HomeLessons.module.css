@@ -3,8 +3,7 @@
   overflow: hidden;
   background: #faf8ef;
 }
-.wrap,
-.library {
+.wrap {
   width: min(100% - 100px, 1220px);
   margin: auto;
 }
@@ -162,133 +161,8 @@
   transform: skew(39deg) rotate(18deg);
   border-radius: 0 0 4px 70%;
 }
-.library {
-  padding: 50px 0 80px;
-  scroll-margin-top: 8px;
-}
-.heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.heading h2 {
-  font-size: clamp(2.4rem, 4vw, 3.7rem);
-  letter-spacing: -0.075em;
-  font-weight: 650;
-  line-height: 1.1;
-  margin: 0;
-}
-.heading h2 span {
-  color: #25825c;
-}
-.progress {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 0.87rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.progress div {
-  display: flex;
-  gap: 4px;
-}
-.progress i {
-  width: 12px;
-  height: 21px;
-  background: #dee3d9;
-  transform: skew(-12deg);
-  border-radius: 3px;
-}
-.progress i[data-filled="true"] {
-  background: #247254;
-}
-.filters {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 24px 0;
-}
-.filters button {
-  color: var(--ink);
-  border: 1px solid #c8cec6;
-  border-radius: 30px;
-  padding: 10px 19px;
-  background: transparent;
-  font-weight: 650;
-  font-size: 0.9rem;
-}
-.filters button:hover {
-  border-color: var(--ink);
-}
-.filters button[aria-pressed="true"] {
-  color: white;
-  background: var(--ink);
-  border-color: transparent;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-.card {
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  border-radius: 20px;
-  background: #ffe2cc;
-  transition: transform 0.22s;
-}
-.card:hover {
-  transform: translateY(-5px);
-}
-.card[data-subject="Programming"] {
-  background: #e0deff;
-}
-.card[data-subject="English"] {
-  background: #f9eab0;
-}
-.card[data-subject="Science"] {
-  background: #cbe9db;
-}
-.card div,
-.card footer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.83rem;
-  font-weight: 650;
-}
-.card div > svg {
-  margin-left: auto;
-}
-.card div > :first-child {
-  width: 42px;
-  transform: rotate(-7deg);
-}
-.card h3 {
-  font-size: clamp(1.32rem, 1.85vw, 1.6rem);
-  margin: 28px 0 9px;
-  letter-spacing: -0.055em;
-  line-height: 1.1;
-}
-.card p {
-  margin: 0 0 23px;
-  line-height: 1.5;
-  font-size: 0.96rem;
-  color: #31414b;
-}
-.card footer {
-  margin-top: auto;
-  justify-content: space-between;
-  border-top: 1px solid #16233033;
-  padding-top: 15px;
-}
 @media (max-width: 1050px) {
-  .wrap,
-  .library {
+  .wrap {
     width: calc(100% - 64px);
   }
   .wrap {
@@ -300,9 +174,6 @@
   .bubble {
     font-size: 1.7vw;
   }
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .actions {
     gap: 18px;
     font-size: 0.93rem;
@@ -313,8 +184,7 @@
   }
 }
 @media (max-width: 760px) {
-  .wrap,
-  .library {
+  .wrap {
     width: min(100% - 40px, 550px);
   }
   .wrap {
@@ -347,42 +217,8 @@
   .bubble:after {
     border-width: 2px;
   }
-  .library {
-    padding-block: 35px 44px;
-  }
-  .heading {
-    gap: 14px;
-  }
-  .filters {
-    margin: 18px 0;
-    gap: 6px;
-  }
-  .filters button {
-    font-size: 0.82rem;
-    padding: 10px 13px;
-  }
-  .progress {
-    font-size: 0.8rem;
-  }
-  .progress i {
-    height: 16px;
-    width: 10px;
-  }
-  .card {
-    padding: 19px;
-  }
 }
 @media (max-width: 550px) {
-  .cards {
-    grid-template-columns: 1fr;
-  }
-  .card h3 {
-    margin: 19px 0 8px;
-    font-size: 1.5rem;
-  }
-  .card p {
-    margin-bottom: 18px;
-  }
   .actions {
     gap: 15px;
   }
@@ -391,7 +227,7 @@
     gap: 10px;
   }
 }
-.shortcuts{width:min(100% - 100px,1220px);margin:28px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.shortcuts{width:min(100% - 100px,1220px);margin:28px auto 52px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .shortcuts a{display:flex;align-items:center;gap:16px;background:#e4dfff;border-radius:18px;padding:21px 24px;transition:transform .2s}
 .shortcuts a:hover{transform:translateY(-4px)}
 .shortcuts a:nth-child(2){background:#fae9ac}

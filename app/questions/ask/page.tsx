@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { filters, type Params } from "@/lib/questions/types";
-import { getFeed, signInPath } from "@/lib/questions/server";
-import { Frame, Unavailable } from "@/components/questions/Common";
+import { composerLogin, signInPath } from "@/lib/questions/server";
+import { Frame } from "@/components/questions/Common";
 import { Composer } from "@/components/questions/Interact";
 import s from "@/components/questions/board.module.css";
 export const metadata = {
@@ -14,21 +14,26 @@ export default async function Ask({
   searchParams: Promise<Params>;
 }) {
   const params = await searchParams;
-  const data = await getFeed(filters({}));
-  if (!data || data === "forbidden") return <Unavailable />;
+  const login = await composerLogin();
+  const subject = filters(params).discipline;
   return (
     <Frame>
       <div className={s.thread}>
-        <Link className={s.link} href="/questions/">
+        <Link
+          className={s.link}
+          href={subject ? "/questions/?subject=" + subject : "/questions/"}
+        >
           ← Questions
         </Link>
         <h1>
           Ask the community<span>.</span>
         </h1>
         <Composer
+          signIn={signInPath()}
           challenge={params.type === "challenge"}
-          subject={filters(params).discipline}
-          login={data.signed ? null : signInPath()}
+          key={subject + String(params.type)}
+          subject={subject}
+          login={login}
         />
       </div>
     </Frame>

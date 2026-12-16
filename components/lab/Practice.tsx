@@ -220,8 +220,14 @@ export function Passport({ done }: { done: string[] }) {
         <span className={s.kicker}>
           Skill Swapper / {data.account ? "Account" : "Device"} record
         </span>
-        <h2>{done.length} of 8 topics taught</h2>
-        <progress max={8} value={done.length} aria-label="Topics taught" />
+        <h2>
+          {done.length} of {lessons.length} topics taught
+        </h2>
+        <progress
+          max={lessons.length}
+          value={done.length}
+          aria-label="Topics taught"
+        />
         <div className={s.stamps}>
           {lessons.map((l) => (
             <Link
@@ -257,7 +263,7 @@ export function Passport({ done }: { done: string[] }) {
             lessons.filter((l) => done.includes(l.id)).map((l) => l.subject),
           ).size
         }{" "}
-        of 4 unlocked →
+        of {new Set(lessons.map((l) => l.subject)).size} unlocked →
       </Link>
       {login && (
         <>

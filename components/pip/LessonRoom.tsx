@@ -105,7 +105,7 @@ export function LessonRoom({
             ? test.explain
             : "Try applying this rule. " + lesson.rule;
   function select(i: number) {
-    submitted.current[step]=i;
+    submitted.current[step] = i;
     setChoice(i);
     if (step === 2 && i === right) {
       const ok = finish(lesson, variant);
@@ -139,9 +139,11 @@ export function LessonRoom({
     <main id="main-content" className={s.room}>
       <div className={s.frame}>
         <header className={s.heading}>
-          <Link href="/#teach">← All lessons</Link>
+          <Link href={"/subjects/?subject=" + lesson.subject}>
+            ← {lesson.subject}
+          </Link>
           <span>
-            {lesson.subject} · {lesson.level}
+            {lesson.unit} · {lesson.level}
           </span>
         </header>
         <div className={s.desk}>
@@ -239,7 +241,11 @@ export function LessonRoom({
                     ? "Round complete. Progress saved in this browser."
                     : "Round complete. This browser couldn’t save progress."}
                 </small>
-                <SaveRound steps={submitted.current} lesson={lesson} variant={variant}/>
+                <SaveRound
+                  steps={submitted.current}
+                  lesson={lesson}
+                  variant={variant}
+                />
                 {words.trim() && (
                   <details className={s.words}>
                     <summary>Compare your explanation</summary>
@@ -281,7 +287,16 @@ export function LessonRoom({
                     Draft a tutor question →
                   </Link>
                 </div>
-                {choice!==-1 && !correct&&<p><Link className="text-link" href={"/lab/match/?topic="+lesson.id}>Explain it another way →</Link></p>}
+                {choice !== -1 && !correct && (
+                  <p>
+                    <Link
+                      className="text-link"
+                      href={"/lab/match/?topic=" + lesson.id}
+                    >
+                      Explain it another way →
+                    </Link>
+                  </p>
+                )}
                 {hint && !correct && (
                   <div className={s.hint}>
                     <span lang={urdu ? "ur-Latn" : "en"}>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Lesson } from "@/lib/pip/lessons";
 import { labAction } from "@/app/lab/actions";
@@ -13,9 +13,27 @@ export function SaveRound({
   steps: number[];
 }) {
   const [status, setStatus] = useState("Checking passport…");
+  // Development can remount effects for the same completed round.
+  // Reuse the pending save while attaching the current listener.
+  const saved = useRef<{
+    key: string;
+    request: ReturnType<typeof labAction>;
+  } | null>(null);
   useEffect(() => {
     let active = true;
-    labAction({ op: "finish", topic: lesson.id, round: variant, steps })
+    const key = lesson.id + ":" + variant;
+    if (saved.current?.key !== key) {
+      saved.current = {
+        key,
+        request: labAction({
+          op: "finish",
+          topic: lesson.id,
+          round: variant,
+          steps,
+        }),
+      };
+    }
+    saved.current.request
       .then((result) => {
         if (active)
           setStatus(

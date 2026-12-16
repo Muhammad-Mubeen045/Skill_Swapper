@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { examples } from "../lib/lab/catalog.ts";
+import { subjects } from "../lib/questions/types.ts";
 import { test } from "node:test";
 import {
   lessons,
@@ -36,7 +38,15 @@ test("every lesson has a unique route, three distinct rounds and feedback for ev
       );
     });
   }
-  assert.equal(paths.size, 24);
+  assert.equal(paths.size, lessons.length * 3);
+  assert.deepEqual(
+    new Set(lessons.map((l) => l.subject)),
+    new Set(subjects.filter((name) => name !== "Other")),
+  );
+  for (const lesson of lessons) {
+    assert.ok(lesson.outcome && lesson.unit);
+    assert.equal(examples[lesson.id].length, 3);
+  }
 });
 
 test("unknown topics and malformed challenges cannot inject draft content", () => {

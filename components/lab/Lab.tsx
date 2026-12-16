@@ -34,7 +34,7 @@ const labels: Record<Space, [string, string]> = {
   ],
   mission: [
     "The campus café",
-    "One tiny business. Four different skills. Build the opening plan together.",
+    "Test a menu, set a price and build the opening plan together.",
   ],
   exam: ["Exam room", "Find the gaps, make a plan and take a fresh mock test."],
   rooms: [
@@ -93,7 +93,7 @@ function Home({ done }: { done: string[] }) {
                 ? due +
                   " return challenges ready. See what you remember without hints."
                 : count === lessons.length
-                  ? "You’ve taught all eight topics. Try a new round or build the campus café."
+                  ? "You’ve taught every topic. Try a new round or build the campus café."
                   : "Try teaching Pip a tricky idea, then swap seats to see if it stuck."}
           </p>
           <div className={s.row}>
@@ -118,7 +118,10 @@ function Home({ done }: { done: string[] }) {
         <div className={s.art}>
           <Pip mood={count ? "happy" : "curious"} />
           <div className={s.ticket}>
-            <b>{count} / 8</b> topics taught
+            <b>
+              {count} / {lessons.length}
+            </b>{" "}
+            topics taught
           </div>
         </div>
       </section>
@@ -130,7 +133,7 @@ function Home({ done }: { done: string[] }) {
               lessons.filter((l) => done.includes(l.id)).map((l) => l.subject),
             ).size
           }{" "}
-          of 4 unlocked →
+          of {new Set(lessons.map((l) => l.subject)).size} unlocked →
         </Link>
       )}
       <div className={s.tiles}>
@@ -171,7 +174,13 @@ export function Lab({
   initial: string;
   login: string;
 }) {
-  const [topic, setTopic] = useState(initial);
+  const [topic, setCurrent] = useState(initial);
+  function setTopic(value: string) {
+    setCurrent(value);
+    const url = new URL(window.location.href);
+    url.searchParams.set("topic", value);
+    window.history.replaceState(null, "", url);
+  }
   const navigation = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = navigation.current,
@@ -237,7 +246,12 @@ export function Lab({
                   <Link
                     className={s.navItem}
                     key={key}
-                    href={path(key)}
+                    href={path(
+                      key,
+                      ["match", "studio", "rooms", "museum"].includes(key)
+                        ? topic
+                        : undefined,
+                    )}
                     aria-current={key === space ? "page" : undefined}
                   >
                     <Badge kind={key} />

@@ -7,6 +7,16 @@ export const subjects = [
   "Design",
   "Other",
 ] as const;
+export type Subject = (typeof subjects)[number];
+export function subjectName(value: unknown) {
+  return typeof value === "string"
+    ? subjects.find((s) => s.toLowerCase() === value.trim().toLowerCase())
+    : undefined;
+}
+export function subjectPath(path: string, subject: unknown) {
+  const name = subjectName(subject);
+  return name ? path + "?subject=" + encodeURIComponent(name) : path;
+}
 export const sorts = {
   new: "Latest",
   popular: "Top",
@@ -68,7 +78,7 @@ export function filters(params: Params, mode?: Mode): Filter {
         ? (requested as keyof typeof sorts)
         : "new"),
     term: value("q").slice(0, 100),
-    discipline: subjects.find((s) => s === value("subject")) ?? "",
+    discipline: subjectName(value("subject")) ?? "",
     page: /^[1-9]\d{0,3}$/.test(value("page")) ? +value("page") : 1,
   };
 }

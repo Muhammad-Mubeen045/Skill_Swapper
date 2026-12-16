@@ -10,6 +10,7 @@ export function Footer() {
           <p>Questions and lessons for curious minds.</p>
         </div>
         <div className="footer-links">
+          <Link href="/subjects/">Subjects</Link>
           <Link href="/questions/">Questions</Link>
           <Link href="/lab/">Learning lab</Link>
           <Link href="/explore/">Explore tutors</Link>

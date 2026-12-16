@@ -1,6 +1,31 @@
 import type { ReactNode } from "react";
 
 const marks = {
+  Business: {
+    tone: "business",
+    artwork: (
+      <path d="M6 33h28M9 28v-7h4v7m5 0V16h4v12m5 0V11h4v17M6 15l9-7 5 2 9-6" />
+    ),
+  },
+  Design: {
+    tone: "design",
+    artwork: (
+      <>
+        <path d="M8 30Q7 10 29 10M8 10h21M8 30V10" />
+        <circle cx="8" cy="10" r="3" fill="var(--mark-background)" />
+        <path
+          d="M5 27h6v6H5zM26 7h6v6h-6zM18 19l13 5-5 2-2 6Z"
+          fill="var(--mark-background)"
+        />
+      </>
+    ),
+  },
+  Other: {
+    tone: "other",
+    artwork: (
+      <path d="M5 9q8-3 15 2 7-5 15-2v22q-8-3-15 2-7-5-15-2ZM20 11v22" />
+    ),
+  },
   Mathematics: {
     tone: "maths",
     artwork: (

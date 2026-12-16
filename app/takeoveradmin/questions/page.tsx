@@ -21,7 +21,8 @@ export default async function Review({
 }) {
   const f = filters({ page: (await searchParams).page }, "review");
   const data = await getFeed(f);
-  if (!data) return <Unavailable />;
+  if (typeof data === "string" && data !== "forbidden")
+    return <Unavailable reason={data} />;
   if (data === "forbidden" || !data.reviewer) redirect("/takeoveradmin/");
   return (
     <Frame>

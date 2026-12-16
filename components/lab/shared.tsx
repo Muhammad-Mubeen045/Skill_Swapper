@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { createContext, useContext, useState } from "react";
+import { subjects } from "@/lib/questions/types";
 import { lessons } from "@/lib/pip/lessons";
 import type { Task, Snapshot } from "@/lib/lab/store";
 import { labAction } from "@/app/lab/actions";
@@ -21,16 +22,34 @@ export function useDesk() {
 }
 export function Pick() {
   const { topic, setTopic } = useDesk();
+  const current = lessons.find((l) => l.id === topic);
   return (
     <label className={s.pick}>
       Topic
-      <select value={topic} onChange={(e) => setTopic(e.target.value)}>
-        {lessons.map((l) => (
-          <option key={l.id} value={l.id}>
-            {l.title} · {l.subject}
-          </option>
-        ))}
+      <select
+        aria-label="Topic"
+        value={topic}
+        onChange={(e) => setTopic(e.target.value)}
+      >
+        {subjects
+          .filter((name) => name !== "Other")
+          .map((name) => (
+            <optgroup key={name} label={name}>
+              {lessons
+                .filter((l) => l.subject === name)
+                .map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.title} · {l.level}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
       </select>
+      {current && (
+        <span>
+          {current.subject} · {current.outcome}
+        </span>
+      )}
     </label>
   );
 }

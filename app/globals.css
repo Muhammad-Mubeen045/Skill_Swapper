@@ -294,6 +294,9 @@ select:focus-visible {
   --mark-ink: #6d4b06;
   --mark-background: #fff1bf;
 }
+.subject-mark-business { --mark-ink: #215578; --mark-background: #d9ebf7; }
+.subject-mark-design { --mark-ink: #78325f; --mark-background: #f7dfec; }
+.subject-mark-other { --mark-ink: #405369; --mark-background: #e5e9ed; }
 .subject-mark-science {
   --mark-ink: #195d52;
   --mark-background: #dbefe6;

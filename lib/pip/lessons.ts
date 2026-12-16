@@ -1,6 +1,10 @@
+import type { Subject } from "../questions/types";
+
 export type Lesson = {
   id: string;
-  subject: "Mathematics" | "Programming" | "English" | "Science";
+  subject: Exclude<Subject, "Other">;
+  unit: string;
+  outcome: string;
   level: "School" | "College" | "University";
   title: string;
   mistake: string;
@@ -28,7 +32,10 @@ export const lessons: Lesson[] = [
     id: "pizza",
     subject: "Mathematics",
     level: "School",
-    title: "Pizza fractions",
+    title: "Comparing fractions",
+    unit: "Number sense",
+    outcome:
+      "Compare unit fractions by cutting two equal wholes into different numbers of parts.",
     mistake: "Surely ⅛ is bigger than ¼. Eight is bigger than four!",
     task: "Give Pip one slice twice as big as ⅛. How many equal slices should we cut?",
     choices: ["2 slices", "4 slices", "8 slices"],
@@ -79,7 +86,9 @@ export const lessons: Lesson[] = [
     id: "loops",
     subject: "Programming",
     level: "College",
-    title: "The missing loop",
+    title: "Python loops and range",
+    unit: "Python",
+    outcome: "Trace a loop and predict exactly where the output stops.",
     mistake: "I wrote range(1, 4) in Python. Why didn’t it print 4?",
     task: "Change the stop value so Pip prints 1, 2, 3 and 4 exactly once.",
     choices: ["Stop at 3", "Stop at 4", "Stop at 5"],
@@ -125,7 +134,10 @@ export const lessons: Lesson[] = [
     id: "verbs",
     subject: "English",
     level: "School",
-    title: "The sneaky verb",
+    title: "Subject–verb agreement",
+    unit: "Grammar",
+    outcome:
+      "Find the noun that controls the verb, even when another noun gets in the way.",
     mistake: "I wrote ‘The box of pencils are blue.’ Pencils is plural, right?",
     task: "Swap the verb so the sentence describes one blue box.",
     choices: ["is", "are", "were"],
@@ -172,7 +184,10 @@ export const lessons: Lesson[] = [
     id: "speed",
     subject: "Science",
     level: "School",
-    title: "Race the clock",
+    title: "Average speed",
+    unit: "Mechanics",
+    outcome:
+      "Use distance and travel time to compare the speeds of two journeys.",
     mistake:
       "If I take twice as long to ride the same road, I’m twice as fast!",
     task: "Ride 12 km at an average of 6 km/h. Set Pip’s travel time.",
@@ -220,7 +235,10 @@ export const lessons: Lesson[] = [
     id: "partials",
     subject: "Mathematics",
     level: "University",
-    title: "Freeze a variable",
+    title: "Partial derivatives",
+    unit: "Calculus",
+    outcome:
+      "Differentiate one variable at a time and see which terms become zero.",
     mistake:
       "When I find ∂f/∂x, I differentiate both x and y. They’re both letters!",
     task: "For f = x² + 3xy + y², choose what to hold still while x changes.",
@@ -270,7 +288,10 @@ export const lessons: Lesson[] = [
     id: "references",
     subject: "Programming",
     level: "University",
-    title: "Copy or reference?",
+    title: "Copies and references",
+    unit: "C++",
+    outcome:
+      "Follow an assignment in memory to see when two names share a value.",
     mistake: "I changed b to 9 in C++. Why is a still 3?",
     task: "Choose a declaration that makes b another name for a.",
     choices: ["int b = a;", "int& b = a;", "int b = 9;"],
@@ -316,7 +337,9 @@ export const lessons: Lesson[] = [
     id: "apostrophes",
     subject: "English",
     level: "School",
-    title: "Whose bat is it?",
+    title: "Possessive apostrophes",
+    unit: "Punctuation",
+    outcome: "Show whether one player or a whole team owns the equipment.",
     mistake:
       "I added an apostrophe to every word ending in s. That’s how plurals work!",
     task: "Show that one player owns this bat.",
@@ -363,7 +386,10 @@ export const lessons: Lesson[] = [
     id: "waves",
     subject: "Science",
     level: "College",
-    title: "Sound waves",
+    title: "Pitch and amplitude",
+    unit: "Sound waves",
+    outcome:
+      "Listen to a tone and change its frequency without changing the wave height.",
     mistake: "If I turn the volume up, the note must get higher too!",
     task: "Double the frequency from 220 Hz to 440 Hz without changing the amplitude.",
     choices: ["Taller waves", "Twice as many cycles", "Half as many cycles"],
@@ -409,6 +435,125 @@ export const lessons: Lesson[] = [
       },
     ],
     goal: "Can we draw sound waves and change pitch and amplitude separately?",
+  },
+  {
+    id: "breakeven",
+    subject: "Business",
+    level: "College",
+    unit: "Entrepreneurship",
+    title: "Break-even analysis",
+    outcome:
+      "Set a chai price and calculate how many cups will cover the café’s daily rent.",
+    mistake:
+      "If I sell each cup for Rs. 85, all Rs. 85 can go towards the rent.",
+    task: "A cup sells for Rs. 85 and costs Rs. 55 to make. How many cups cover Rs. 900 rent, with no other costs?",
+    choices: ["11 cups", "30 cups", "45 cups"],
+    correct: 1,
+    feedback: [
+      "The till holds Rs. 935, but ingredients cost Rs. 605. Only Rs. 330 goes towards rent.",
+      "Exactly. The Rs. 30 left from each cup covers Rs. 900 on cup 30.",
+      "Rent is covered earlier. At 45 cups you already have Rs. 450 in profit.",
+    ],
+    hint: "Subtract the cost of one cup before dividing the rent.",
+    urdu: "Har cup ki qeemat se us ki laagat nikaalo. Phir roz ka kiraaya bachi hui raqam se divide karo.",
+    why: "Why can’t I divide the rent by the selling price?",
+    reasons: [
+      "The price already excludes all costs.",
+      "Each sale must pay for that cup’s ingredients first.",
+      "Rent increases with every sale.",
+    ],
+    reason: 1,
+    rule: "Subtract unit cost from price. Divide fixed costs by that positive difference and round up to a whole sale.",
+    tests: [
+      {
+        prompt:
+          "If we lower the price to Rs. 75, will 30 cups still cover Rs. 900 rent at Rs. 55 cost?",
+        answers: ["Yes, 30 is enough.", "No, we need 45 cups."],
+        correct: 1,
+        explain: "Each cup now leaves Rs. 20. Dividing 900 by 20 gives 45.",
+      },
+      {
+        prompt:
+          "Each cup contributes Rs. 40. Can I cover Rs. 900 rent with 22 cups?",
+        answers: ["No, it takes 23.", "Yes, 22 covers it."],
+        correct: 0,
+        explain:
+          "22 cups leave Rs. 880, which is Rs. 20 short. Cup 23 takes you to Rs. 920.",
+      },
+      {
+        prompt:
+          "If we charge exactly what each cup costs, will enough sales pay our rent?",
+        answers: ["Yes, if we sell enough.", "No, each sale contributes zero."],
+        correct: 1,
+        explain:
+          "All the money from each cup goes back into making it. There is nothing left for rent.",
+      },
+    ],
+    goal: "Can we compare fixed costs and variable costs, then calculate the break-even point for a small café?",
+  },
+  {
+    id: "proximity",
+    subject: "Design",
+    level: "School",
+    unit: "Visual layout",
+    title: "Grouping with space",
+    outcome:
+      "Rearrange a café menu so readers can match each drink to its price at a glance.",
+    mistake: "Equal spacing always makes a menu easier to read.",
+    task: "The price belongs to the drink above it. Which spacing makes those pairs easiest to see?",
+    choices: [
+      "Equal gaps",
+      "Larger gap before the price",
+      "Smaller gap before the price",
+    ],
+    correct: 2,
+    feedback: [
+      "With identical gaps, the price sits halfway between two drinks.",
+      "This pushes the first price towards the next drink.",
+      "The tighter gap groups each drink with its own price.",
+    ],
+    hint: "Look at the first price. Which drink is closest to it?",
+    urdu: "Har drink ki qeemat us ke naam ke qareeb rakho. Do drinks ke darmiyan zyada jagah chhoro.",
+    why: "Why do the small gaps help people read this menu?",
+    reasons: [
+      "Nearby items tend to look related.",
+      "Small gaps always increase the font size.",
+      "Spacing changes the price.",
+    ],
+    reason: 0,
+    rule: "Use less space inside each group than between groups. This is the design principle of proximity.",
+    tests: [
+      {
+        prompt: "I have a label above each input. Which gap should be smaller?",
+        answers: [
+          "The gap between the label and its input.",
+          "The gap after the input before the next label.",
+        ],
+        correct: 0,
+        explain:
+          "A label should sit closer to its own input than to the previous one.",
+      },
+      {
+        prompt:
+          "A caption sits between two pictures. How can I show that it describes the first?",
+        answers: [
+          "Centre it exactly between both.",
+          "Move it closer to the first picture.",
+        ],
+        correct: 1,
+        explain:
+          "A shorter distance makes the caption and the first picture read as a pair.",
+      },
+      {
+        prompt:
+          "There are 6 px between a heading and its text. Which gap best separates the next section?",
+        answers: ["18 px", "3 px"],
+        correct: 0,
+        explain:
+          "18 px creates a stronger separation between sections than the 6 px within each one.",
+      },
+    ],
+    goal: "Can we use proximity to group labels, prices and explanations on a phone screen?",
   },
 ];
 

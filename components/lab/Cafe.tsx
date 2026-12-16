@@ -10,11 +10,15 @@ const skills = [
   ["Programming", "Receipt loop"],
   ["English", "Pickup sign"],
   ["Science", "Delivery clock"],
+  ["Business", "Daily profit"],
+  ["Design", "Menu spacing"],
 ] as const;
 export function Cafe({ done }: { done: string[] }) {
   const [price, setPrice] = useState(85);
   const [cups, setCups] = useState(3);
   const [speed, setSpeed] = useState(6);
+  const [orders, setOrders] = useState(10);
+  const [gap, setGap] = useState(4);
   const [index, setIndex] = useState(0);
   const available = skills.map(([subject]) =>
     lessons.some((l) => l.subject === subject && done.includes(l.id)),
@@ -26,7 +30,8 @@ export function Cafe({ done }: { done: string[] }) {
   return (
     <section className={s.panel} id="toolkit">
       <span className={s.kicker}>
-        Pip’s toolkit · {available.filter(Boolean).length}/4 unlocked
+        Pip’s toolkit · {available.filter(Boolean).length}/{skills.length}{" "}
+        unlocked
       </span>
       <h2>Can you make the café work?</h2>
       <p>
@@ -155,6 +160,56 @@ export function Cafe({ done }: { done: string[] }) {
               Switch the quantity between one and two. Which verb stays the
               same? The second sign describes one order, however many cups it
               holds.
+            </p>
+          </>
+        ) : subject === "Business" ? (
+          <>
+            <label>
+              Orders per day · {orders}
+              <input
+                type="range"
+                min={1}
+                max={180}
+                value={orders}
+                onChange={(e) => setOrders(Number(e.target.value))}
+              />
+            </label>
+            <p>
+              After ingredients, {orders * cups} cups contribute Rs.{" "}
+              {margin * orders * cups}. Daily rent costs Rs. 900.
+            </p>
+            <b>
+              {margin * orders * cups === 900
+                ? "Break-even"
+                : (margin * orders * cups > 900 ? "Profit" : "Loss") +
+                  " · Rs. " +
+                  Math.abs(margin * orders * cups - 900)}
+            </b>
+          </>
+        ) : subject === "Design" ? (
+          <>
+            <label>
+              Gap before each price · {gap} px
+              <input
+                type="range"
+                min={1}
+                max={23}
+                value={gap}
+                onChange={(e) => setGap(Number(e.target.value))}
+              />
+            </label>
+            <div style={{ display: "grid", lineHeight: 1.25 }}>
+              <strong>Single chai</strong>
+              <span style={{ marginTop: gap }}>Rs. {price}</span>
+              <strong style={{ marginTop: 24 - gap }}>Order of {cups}</strong>
+              <span style={{ marginTop: gap }}>Rs. {price * cups}</span>
+            </div>
+            <p>
+              {gap < 12
+                ? "Prices sit closer to their own labels."
+                : gap === 12
+                  ? "Equal gaps make the groups ambiguous."
+                  : "The first price is closer to the second label. Try reducing the gap."}
             </p>
           </>
         ) : (

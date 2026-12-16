@@ -1,9 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { lessons, lessonPath, type Lesson } from "@/lib/pip/lessons";
-import { completed } from "@/lib/pip/progress";
-import { SubjectMark } from "../SubjectMark";
+import { Library, useProgress } from "../subjects/Library";
 import { Badge } from "../lab/Badges";
 import { Pip } from "./Pip";
 import s from "./HomeLessons.module.css";
@@ -30,26 +28,8 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
 }
 
 export function HomeLessons({ children }: { children: React.ReactNode }) {
-  const [done, setDone] = useState<Record<string, boolean[]>>({});
-  const [available, setAvailable] = useState(true);
-  const [filter, setFilter] = useState("All");
-  useEffect(() => {
-    function refresh() {
-      try {
-        setDone(Object.fromEntries(lessons.map((l) => [l.id, completed(l)])));
-        setAvailable(true);
-      } catch {
-        setAvailable(false);
-      }
-    }
-    refresh();
-    window.addEventListener("storage", refresh);
-    window.addEventListener("pageshow", refresh);
-    return () => {
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener("pageshow", refresh);
-    };
-  }, []);
+  const progress = useProgress();
+  const { done } = progress;
   const count = lessons.filter((l) => done[l.id]?.some(Boolean)).length;
   function next(l: Lesson) {
     return lessonPath(l, Math.max(0, done[l.id]?.indexOf(false) ?? 0));
@@ -58,9 +38,6 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
     lessons.find((l) => !done[l.id]?.some(Boolean)) ??
     lessons.find((l) => done[l.id]?.includes(false)) ??
     lessons[0];
-  const visible = lessons.filter(
-    (l) => filter === "All" || l.subject === filter,
-  );
   return (
     <>
       <section className={s.hero}>
@@ -109,8 +86,8 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
                 Ask a question
                 <Arrow />
               </Link>
-              <Link className={s.alt} href={next(featured)}>
-                {count ? "Next lesson" : "Teach Pip"} <Arrow diagonal />
+              <Link className={s.alt} href={count ? next(featured) : "#teach"}>
+                {count ? "Next lesson" : "Browse subjects"} <Arrow diagonal />
               </Link>
             </div>
             <p className={s.note}>
@@ -131,6 +108,7 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
       </section>
+      <Library home progress={progress} />
       {children}
       <section id="how-it-works" aria-label="Ways to practise">
         <nav className={s.shortcuts} aria-label="Explore the learning lab">
@@ -156,75 +134,6 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
             <Arrow diagonal />
           </Link>
         </nav>
-      </section>
-      <section
-        id="teach"
-        className={s.library}
-        aria-labelledby="lessons-heading"
-      >
-        <div className={s.heading}>
-          <h2 id="lessons-heading">
-            Teach Pip<span>.</span>
-          </h2>
-          <div className={s.progress}>
-            {available ? (
-              <>
-                <div aria-hidden="true">
-                  {lessons.map((l) => (
-                    <i key={l.id} data-filled={!!done[l.id]?.some(Boolean)} />
-                  ))}
-                </div>
-                <span>
-                  {count} of {lessons.length} taught on this device
-                </span>
-              </>
-            ) : (
-              "Progress won’t be saved in this browser."
-            )}
-          </div>
-        </div>
-        <div className={s.filters} role="group" aria-label="Lesson subject">
-          {["All", ...new Set(lessons.map((l) => l.subject))].map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              aria-pressed={filter === f}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-        <div className={s.cards}>
-          {visible.map((l) => {
-            const n = done[l.id]?.filter(Boolean).length || 0;
-            return (
-              <Link
-                className={s.card}
-                key={l.id}
-                data-subject={l.subject}
-                href={next(l)}
-              >
-                <div>
-                  <SubjectMark subject={l.subject} />
-                  <span>{l.subject}</span>
-                  <Arrow diagonal />
-                </div>
-                <h3>{l.title}</h3>
-                <p>“{l.mistake}”</p>
-                <footer>
-                  {l.level}
-                  <strong>
-                    {n
-                      ? n === l.tests.length
-                        ? "All rounds taught"
-                        : n + " / " + l.tests.length + " rounds"
-                      : "Teach Pip →"}
-                  </strong>
-                </footer>
-              </Link>
-            );
-          })}
-        </div>
       </section>
     </>
   );

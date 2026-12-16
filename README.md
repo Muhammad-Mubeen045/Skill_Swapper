@@ -2,6 +2,10 @@
 
 Teach Pip a topic, try a different explanation, then see what you can still solve two days later. Run locally with sample accounts or connect a Supabase development project. Use Node.js 22.13 or newer. Stop any older server with Ctrl+C before switching modes.
 
+## Find a subject
+
+[Subjects](http://localhost:3000/subjects/) groups ten lessons into six disciplines. Search by topic or study level, open a subject for its learning goals, or follow its question link. Try [break-even analysis](http://localhost:3000/teach/breakeven/) and [grouping with space](http://localhost:3000/teach/proximity/) to unlock two more café tools. Other topics can still be posted under **Other**.
+
 ## Community questions
 
 Anyone can read published questions and answers at [Questions](http://localhost:3000/questions/). A verified account is required to contribute. Private lesson requests, tutor applications and practice notes are never imported. Approved tutors appear under a public alias in [Explore tutors](http://localhost:3000/explore/) only when they have published answers.
@@ -20,6 +24,12 @@ Each member can vote once per post and cannot vote for themselves. Readers who m
 - **Moderation** is manual. Text checks and posting limits reduce spam but cannot identify every unsafe submission. Arrange coverage for reports, appeals, data retention and safeguarding before inviting students. Withdrawing and hiding are visibility controls. They do not erase records.
 - **Hosting** requires a server-capable deployment and an exact HTTPS origin. The question board uses Supabase across instances. The separate Learning Lab defaults to device practice on HTTPS. To enable its shared activities on a single persistent Node host, set `SKILL_SWAPPER_LAB_DIRECTORY` to a private, pre-existing absolute directory outside the site tree with owner-only permissions (0700). Back it up and test restoration. For multi-instance or ephemeral hosting, leave this unset until the shared lab uses central storage. Never expose the local server or the demo database.
 
+### Troubleshooting questions
+
+Use the exact address in `SKILL_SWAPPER_ORIGIN` for Supabase. Run `npm run check:questions` to check the public feed and open a discussion without posting anything. If functions are missing, check the project and apply only the pending migrations in filename order. An unavailable database never switches to demo storage. The local role demo is separate and does not use the connected database.
+
+If a submission is interrupted, keep the form open and check **My posts** in a second tab. Only a read can retry automatically. Questions and answers marked **In review** are private until an independent moderator approves them.
+
 ## Start the role demo
 
 From your existing Git clone, run the following commands.
@@ -35,8 +45,8 @@ Open [Local account access](http://localhost:3000/pilot/) and use the temporary 
 | Try it | What to do |
 |---|---|
 | [Learning lab](http://localhost:3000/lab/) | Choose a subject in Find my teacher. Read three explanations, pick the clearest one and see who wrote it. Sample tutors are labelled. Switch between basics, visual explanations, everyday examples, Roman Urdu and exam practice. |
-| [Skill Passport](http://localhost:3000/lab/passport/) | Sign in as Learner, complete [Pizza fractions](http://localhost:3000/teach/pizza/), then return in 48 hours for a different question. A missed answer schedules a new problem one hour later. Print your practice record or save it as a PDF. |
-| [Campus café](http://localhost:3000/lab/mission/) | Teach a topic in maths, science, English or programming to unlock its tool. Vary the chai price, write a pickup sign, trace a loop or work out a delivery time. Submit an original proposal for one of four roles. When all four are approved the group can print its plan. |
+| [Skill Passport](http://localhost:3000/lab/passport/) | Sign in as Learner, complete [Comparing fractions](http://localhost:3000/teach/pizza/), then return in 48 hours for a different question. A missed answer schedules a new problem one hour later. Print your practice record or save it as a PDF. |
+| [Campus café](http://localhost:3000/lab/mission/) | Teach a topic in any subject to unlock its tool. Vary daily sales, adjust menu spacing, change the chai price, write a pickup sign, trace a loop or work out a delivery time. Submit an original proposal for one of four roles. When all four are approved the group can print its plan. |
 | [Mistake Museum](http://localhost:3000/lab/museum/) | Correct a common mistake or submit a question, two possible answers and a short explanation. Museum questions cost no credits. |
 | [Exam room](http://localhost:3000/lab/exam/) | Pick up to four topics, try a diagnostic and review your weakest topics first. Take a timed mock with different questions. The plan lasts for the current tab session. |
 | [Live practice](http://localhost:3000/lab/rooms/) | Request a group lesson as Learner. As Tutor, open a room. Join as Learner, answer, then advance as Tutor. Rooms hold 12 learners for 30 minutes. An active tab updates every six seconds. These are text quizzes with no video or private chat. |
@@ -143,7 +153,7 @@ Local build command: `npm run build`. The existing hosted mock preview does not 
 
 ## Teach Pip
 
-Open the homepage and choose a lesson, or go to [Pizza fractions](http://localhost:3000/teach/pizza/). Show Pip a correction, choose the reason and check a fresh example. The hint can switch to Roman Urdu. You can practise an explanation privately during the second step. Only the selected answer is checked.
+Open the homepage and choose a lesson, or go to [Comparing fractions](http://localhost:3000/teach/pizza/). Show Pip a correction, choose the reason and check a fresh example. The hint can switch to Roman Urdu. You can practise an explanation privately during the second step. Only the selected answer is checked.
 
 Each lesson has three final problems. Finishing a round saves a completion flag for this browser. The homepage suggests an untaught topic, and reopening a lesson from its card picks the first unfinished round. “Pass the pencil” lets you choose a round to play on the same computer or copy a link. Localhost links require a local server at the same address on the receiving device. Try “Draft a tutor question” at each step to see the different editable questions. Saving explicitly replaces any previous browser draft.
 

@@ -1,57 +1,85 @@
 import nextEnv from "@next/env";
 import { accountConfig } from "../lib/accounts/config.ts";
+import { readFeed } from "../lib/questions/service.ts";
+import { filters } from "../lib/questions/types.ts";
 
 nextEnv.loadEnvConfig(process.cwd(), true, { info() {}, error() {} });
 const config = accountConfig();
-try {
-  if (!config)
-    throw new Error("Check your four Supabase settings in .env.local.");
+
+async function checkFeed(mode, thread = null) {
+  const filter = { ...filters({}, mode), thread };
   const response = await fetch(config.url + "/rest/v1/rpc/question_feed", {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: config.key },
     body: JSON.stringify({
-      mode: "new",
-      thread: null,
+      mode,
+      thread,
       term: "",
       discipline: "",
       page_no: 1,
     }),
     redirect: "error",
     signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok)
+  }).catch(() => null);
+  if (!response)
     throw new Error(
-      "Question feed unavailable (HTTP " +
-        response.status +
-        "). Check the Supabase project and apply any pending migrations through 202612160005_community_questions.sql.",
+      "Could not reach Supabase. Check the project URL and network connection.",
     );
-  const result = await response.json();
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (
+      response.status === 404 ||
+      ["PGRST202", "42883", "42P01", "3F000"].includes(data?.code)
+    ) {
+      throw new Error(
+        "Question functions or tables unavailable. Check the project URL. Apply only pending SQL files in supabase/migrations in order through 202612160005_community_questions.sql. If already applied, check the API schema cache.",
+      );
+    }
+    if (response.status === 401 || response.status === 403)
+      throw new Error(
+        "Guest access rejected. Check that the publishable key belongs to this project and question_feed has its original anon grant.",
+      );
+    if (response.status === 429)
+      throw new Error("Too many requests. Wait a minute and try again.");
+    throw new Error(
+      "Question service returned HTTP " +
+        response.status +
+        ". Check project health and retry.",
+    );
+  }
+  const result = readFeed(data, filter);
   if (
-    result?.signed !== false ||
-    result?.reviewer !== false ||
-    result?.history !== null ||
-    !Array.isArray(result.items) ||
-    result.items.some(
-      (p) =>
-        p.state !== "published" ||
-        p.mine ||
-        p.flags !== null ||
-        p.parent !== null ||
-        p.pick !== null,
-    )
+    typeof result === "string" ||
+    result.missing ||
+    result.signed ||
+    result.reviewer
   )
     throw new Error(
-      "Unexpected public feed. Check the question migration before sharing this site.",
+      "Unexpected public response. Check the question migration and permissions before sharing this site.",
     );
+  return result;
+}
+
+try {
+  if (!config)
+    throw new Error(
+      "Check the four Supabase settings in .env.local and run this command from the project folder.",
+    );
+  const feed = await checkFeed("new");
+  console.log("PASS Guest feed returned only public questions.");
+  if (feed.items.length) {
+    await checkFeed("discussion", feed.items[0].id);
+    console.log("PASS A public discussion and its answers loaded.");
+  } else console.log("SKIP No published question to open yet.");
   console.log(
-    "PASS Public questions are available. The guest response contains no review queue or private voting choices.",
+    "Posting needs a verified session. Test it at " +
+      config.origin +
+      "/questions/ask/ and check My posts for review status.",
   );
 } catch (error) {
   console.error(
     "FAIL",
-    error instanceof Error
-      ? error.message
-      : "Could not reach the question service.",
+    error instanceof Error ? error.message : "Question service unavailable.",
   );
   process.exitCode = 1;
 }

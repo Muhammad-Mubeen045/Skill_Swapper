@@ -43,6 +43,14 @@ export function SiteNav() {
           id="main-navigation"
         >
           <Link
+            href="/subjects/"
+            aria-current={pathname === "/subjects" ? "page" : undefined}
+            className={pathname === "/subjects" ? "active" : ""}
+            onClick={() => setMenuOpen(false)}
+          >
+            Subjects
+          </Link>
+          <Link
             href="/questions/"
             aria-current={
               pathname.startsWith("/questions") ? "page" : undefined

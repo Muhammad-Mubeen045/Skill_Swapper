@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
+import { subjects, subjectName, subjectPath } from "@/lib/questions/types";
 import { findLesson, variantIndex } from "@/lib/pip/lessons";
 import { Footer } from "@/components/Footer";
 
@@ -27,7 +28,6 @@ const emptyDraft: RequestDraft = {
 };
 
 const draftKey = "skill-swapper-request-draft";
-const subjects = ["Mathematics", "Programming", "English", "Science", "Other"];
 const levels = ["School", "College", "University"];
 const durations = ["15 minutes", "30 minutes", "60 minutes"];
 const languages = ["Urdu or English", "Urdu", "English"];
@@ -45,7 +45,7 @@ function readDraft(value: string): RequestDraft | null {
     typeof field === "string" ? field.slice(0, limit) : "";
   const choice = (
     field: string | undefined,
-    options: string[],
+    options: readonly string[],
     fallback = "",
   ) => (field && options.includes(field) ? field : fallback);
 
@@ -100,12 +100,19 @@ export default function RequestPage() {
       setDraft(proposed);
       setFromPip(true);
     }
+    const selected = subjectName(params.get("subject"));
+    if (!proposed && selected) {
+      proposed = { ...emptyDraft, subject: selected };
+      setDraft(proposed);
+    }
     try {
       const stored = window.localStorage.getItem(draftKey);
       const existing = stored && readDraft(stored);
       if (existing) {
         setDraft(existing);
-        setSuggestion(proposed);
+        setSuggestion(
+          lesson || proposed?.subject !== existing.subject ? proposed : null,
+        );
         setHasSavedDraft(true);
         setMessage("Saved draft loaded from this browser.");
         return;
@@ -114,10 +121,6 @@ export default function RequestPage() {
         setMessage(
           "The previous draft could not be read. You can save a new one.",
         );
-      const subject = params.get("subject");
-      if (!proposed && subject && subjects.includes(subject)) {
-        setDraft((current) => ({ ...current, subject }));
-      }
     } catch {
       setMessage("This browser is blocking draft storage.");
     }
@@ -185,7 +188,14 @@ export default function RequestPage() {
               Plan a lesson<span>.</span>
             </h1>
             <p>
-              Save a private outline for a tutor, or <Link className="text-link" href="/questions/ask/">ask the community</Link>.
+              Save a private outline for a tutor, or{" "}
+              <Link
+                className="text-link"
+                href={subjectPath("/questions/ask/", draft.subject)}
+              >
+                ask the community
+              </Link>
+              .
             </p>
           </div>
           <div className="banner-glyph" aria-hidden="true">
@@ -203,9 +213,11 @@ export default function RequestPage() {
               </p>
               {suggestion && (
                 <div className="pilot-notice">
-                  You have a saved draft. Use the question from{" "}
-                  {suggestion.topic} instead? This changes the form only. Saving
-                  will replace your previous draft.
+                  You have a saved draft.{" "}
+                  {fromPip
+                    ? "Use the question from " + suggestion.topic + " instead?"
+                    : "Start a new " + suggestion.subject + " request?"}{" "}
+                  Your previous draft stays saved until you save the new one.
                   <div className="draft-buttons">
                     <button
                       type="button"
@@ -218,7 +230,9 @@ export default function RequestPage() {
                         );
                       }}
                     >
-                      Use Pip’s question
+                      {fromPip
+                        ? "Use Pip’s question"
+                        : "Start " + suggestion.subject + " draft"}
                     </button>
                     <button
                       type="button"
@@ -370,15 +384,10 @@ export default function RequestPage() {
               </div>
             </div>
             <div className="preview-caption">
-              Only people using this browser can see this draft. Saving it does not contact a tutor.
+              Only people using this browser can see this draft. Saving it does
+              not contact a tutor.
             </div>
-            <Link
-              href={
-                draft.subject && draft.subject !== "Other"
-                  ? "/explore/?subject=" + encodeURIComponent(draft.subject)
-                  : "/explore"
-              }
-            >
+            <Link href={subjectPath("/explore/", draft.subject)}>
               Explore tutors
             </Link>
           </aside>

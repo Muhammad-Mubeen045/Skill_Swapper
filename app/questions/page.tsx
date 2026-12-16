@@ -9,6 +9,7 @@ import {
 import { getFeed, signInPath } from "@/lib/questions/server";
 import {
   Byline,
+  SubjectTag,
   Frame,
   Pager,
   Search,
@@ -30,7 +31,8 @@ export default async function Questions({
 }) {
   const f = filters(await searchParams);
   const data = await getFeed(f);
-  if (!data) return <Unavailable />;
+  if (typeof data === "string" && !(data === "forbidden" && f.mode === "mine"))
+    return <Unavailable reason={data} />;
   if (data === "forbidden")
     return (
       <Frame>
@@ -62,7 +64,7 @@ export default async function Questions({
       </header>
       <div className={s.grid}>
         <div className={s.main}>
-          <Search filter={f} key={f.term + f.discipline} />
+          <Search filter={f} key={JSON.stringify([f.term, f.discipline])} />
           <nav className={s.tabs} aria-label="Question feeds">
             {Object.entries(sorts).map(
               ([key, label]) =>
@@ -103,11 +105,13 @@ export default async function Questions({
                 "/questions/" +
                 (post.parent ?? post.id) +
                 "/" +
-                (post.parent ? "#post-" + post.id : "");
+                (post.parent && post.state === "published"
+                  ? "#post-" + post.id
+                  : "");
               return (
                 <article key={post.id} className={s.entry}>
                   <div className={s.row}>
-                    <span className={s.tag}>{post.subject}</span>
+                    <SubjectTag value={post.subject} />
                     {post.style === "challenge" && (
                       <span className={s.challenge}>Open challenge</span>
                     )}
@@ -143,6 +147,12 @@ export default async function Questions({
                         </Link>
                       </>
                     )}
+                    {mine && post.state === "pending" && (
+                      <span className={s.hold}>
+                        Only you and the review team can see this{" "}
+                        {post.parent ? "answer" : "question"}.
+                      </span>
+                    )}
                     {mine && <Manage post={post} />}
                   </div>
                 </article>
@@ -168,7 +178,7 @@ export default async function Questions({
           </div>
           <Pager filter={f} more={data.more} />
         </div>
-        <ChallengeAside />
+        <ChallengeAside filter={f} />
       </div>
     </Frame>
   );

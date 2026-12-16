@@ -2,7 +2,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
-import { link, subjects, type Filter, type Post } from "@/lib/questions/types";
+import type { Failure } from "@/lib/questions/service";
+import { Retry } from "./Interact";
+import { SubjectMark } from "../SubjectMark";
+import {
+  link,
+  subjects,
+  subjectName,
+  subjectPath,
+  type Filter,
+  type Post,
+} from "@/lib/questions/types";
 import s from "./board.module.css";
 
 export function Frame({ children }: { children: ReactNode }) {
@@ -16,19 +26,43 @@ export function Frame({ children }: { children: ReactNode }) {
     </>
   );
 }
-export function Unavailable() {
+export function Unavailable({ reason }: { reason: Failure }) {
   return (
     <Frame>
       <section className={s.panel}>
-        <h1>Questions are temporarily unavailable</h1>
+        <h1>We couldn’t load this discussion.</h1>
         <p>
-          Please try again shortly. You can still practise a topic with Pip.
+          {reason === "setup"
+            ? "The question board needs to be connected to the project."
+            : reason === "slow"
+              ? "Please wait a minute before trying again."
+              : reason === "forbidden"
+                ? "Check your account access and sign in again."
+                : "The question service didn’t respond as expected. Try loading this page again."}
         </p>
-        <Link className={s.link} href="/#teach">
-          Browse lessons →
-        </Link>
+        {reason === "setup" && process.env.NODE_ENV === "development" && (
+          <p>
+            Run <code>npm run check:questions</code> in the project folder to
+            check the Supabase setup.
+          </p>
+        )}
+        <div className={s.row}>
+          <Retry />
+          <Link className={s.link} href="/subjects/">
+            Browse subjects →
+          </Link>
+        </div>
       </section>
     </Frame>
+  );
+}
+export function SubjectTag({ value }: { value: string }) {
+  const name = subjectName(value) ?? "Other";
+  return (
+    <Link className={s.subjectTag} href={subjectPath("/questions/", name)}>
+      <SubjectMark subject={name} />
+      {name}
+    </Link>
   );
 }
 export function Byline({ post }: { post: Post }) {
@@ -121,9 +155,39 @@ export function Search({ filter }: { filter: Filter }) {
     </form>
   );
 }
-export function ChallengeAside() {
+export function ChallengeAside({ filter }: { filter: Filter }) {
   return (
     <aside className={s.rail}>
+      <nav className={s.subjects} aria-label="Questions by subject">
+        <h2>Subjects</h2>
+        {subjects.map((name) => {
+          const active = name === filter.discipline;
+          return (
+            <Link
+              key={name}
+              aria-current={active ? "page" : undefined}
+              href={link({
+                ...filter,
+                discipline: active ? "" : name,
+                page: 1,
+              })}
+            >
+              <SubjectMark subject={name} />
+              {name}
+              <span>{active ? "Clear" : "→"}</span>
+            </Link>
+          );
+        })}
+        <Link
+          href={subjectPath(
+            "/subjects/",
+            filter.discipline === "Other" ? null : filter.discipline,
+          )}
+          className={s.link}
+        >
+          Browse practice lessons →
+        </Link>
+      </nav>
       <section className={s.invite}>
         <svg
           width="164"
@@ -160,7 +224,13 @@ export function ChallengeAside() {
           Give people two possible outcomes. Let them predict, then ask them to
           prove it or find a counterexample.
         </p>
-        <Link className={s.link} href="/questions/ask/?type=challenge">
+        <Link
+          className={s.link}
+          href={
+            "/questions/ask/?type=challenge" +
+            (filter.discipline ? "&subject=" + filter.discipline : "")
+          }
+        >
           Start an open challenge →
         </Link>
       </section>

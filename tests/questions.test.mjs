@@ -214,3 +214,29 @@ test("daily posting quotas and stable pagination", async () => {
       i < 14 ? "submitted" : "daily",
     );
 });
+
+test("the real RPC shape passes the same checks for a public thread, review and My posts", async () => {
+  const { readFeed } = await import("../lib/questions/service.ts");
+  const id = "17170000-0000-4000-8000-000000000001";
+  for (const [actor, mode, thread] of [
+    [null, "new"],
+    [null, "discussion", id],
+    ["learner", "mine"],
+    ["admin", "review"],
+    ["tutor", "tutors"],
+  ]) {
+    const data = await feed(actor, mode, thread);
+    assert.equal(readFeed(data, { ...filters({}, mode), thread }), data);
+  }
+  const data = await feed(null);
+  for (const extra of [
+    { mine: true },
+    { state: "pending" },
+    { flags: ["Privacy"] },
+    { pick: "a" },
+    { date: "broken" },
+  ]) {
+    const page = { ...data, items: [{ ...data.items[0], ...extra }] };
+    assert.equal(readFeed(page, filters({})), "offline");
+  }
+});

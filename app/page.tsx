@@ -8,7 +8,7 @@ import { filters } from "@/lib/questions/types";
 
 async function Recent() {
   const feed = await getFeed(filters({}));
-  if (!feed || feed === "forbidden" || !feed.items.length) return null;
+  if (typeof feed === "string" || !feed.items.length) return null;
   return (
     <section className="recent-questions" id="questions">
       <div className="recent-title">

@@ -655,3 +655,81 @@
     justify-content: space-between;
   }
 }
+
+.subjectTag,
+.subjects a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.87rem;
+  font-weight: 660;
+}
+.subjectTag:hover {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.subjectTag > span,
+.subjects a > span:first-child,
+.choice > span {
+  width: 30px;
+  box-shadow: none;
+}
+.subjectTag svg,
+.subjects a svg,
+.choice svg {
+  width: 70%;
+  height: 70%;
+}
+.subjects {
+  display: grid;
+  padding: 20px;
+  background: var(--white);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+}
+.subjects h2 {
+  font-size: 1.22rem;
+  margin: 0 8px 12px;
+}
+.subjects a {
+  padding: 7px 8px;
+  border-radius: 9px;
+}
+.subjects a:hover,
+.subjects a[aria-current] {
+  background: #edf3e9;
+}
+.subjects a > span:last-child {
+  font-weight: 600;
+  font-size: 0.8rem;
+  margin-left: auto;
+  color: var(--forest);
+}
+.subjects .link {
+  margin-top: 10px;
+  font-size: 0.87rem;
+}
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.choice > span {
+  position: absolute;
+  left: 11px;
+  pointer-events: none;
+}
+.board .choice select {
+  padding-left: 52px;
+  min-height: 48px;
+}
+.hold {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+@media (max-width: 960px) {
+  .subjects {
+    display: none;
+  }
+}

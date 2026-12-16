@@ -5,6 +5,21 @@ import { accountConfig } from "./lib/accounts/config";
 export async function proxy(request: NextRequest) {
   const config = accountConfig();
   const dev = process.env.NODE_ENV === "development";
+  // Use one cookie jar and the configured action origin when switching
+  // between localhost and its numeric alias. Never redirect POST requests.
+  if (config && !config.secure && request.method === "GET") {
+    const host = request.headers.get("host") ?? "";
+    const target = new URL(config.origin);
+    if (
+      /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host) &&
+      host !== target.host &&
+      new URL("http://" + host).port === target.port
+    ) {
+      target.pathname = request.nextUrl.pathname;
+      target.search = request.nextUrl.search;
+      return NextResponse.redirect(target);
+    }
+  }
   // Fail closed on cross-site mutations, including POSTs to public server actions.
   if (!["GET", "HEAD", "OPTIONS"].includes(request.method)) {
     const host = request.headers.get("host") ?? "";
@@ -44,9 +59,10 @@ export async function proxy(request: NextRequest) {
   let response = forward();
   if (
     config &&
-    /^\/(sign-in|account|takeoveradmin|lab|teach|questions|explore)(\/|$)/.test(
-      request.nextUrl.pathname,
-    )
+    (request.nextUrl.pathname === "/" ||
+      /^\/(sign-in|account|takeoveradmin|lab|teach|questions|explore)(\/|$)/.test(
+        request.nextUrl.pathname,
+      ))
   ) {
     const client = createServerClient(config.url, config.key, {
       cookieOptions: {

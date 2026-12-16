@@ -1,0 +1,484 @@
+.library {
+  width: min(100% - 100px, 1220px);
+  margin: auto;
+  padding: 48px 0 60px;
+  scroll-margin-top: 12px;
+}
+.library h1,
+.library h2,
+.library h3,
+.library p {
+  margin: 0;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+.overline,
+.meta {
+  font-weight: 720;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  font-size: 0.69rem;
+}
+.overline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.14em;
+  color: #185d49;
+  margin-bottom: 12px;
+}
+.overline:before {
+  content: "";
+  height: 2px;
+  background: currentColor;
+  width: 26px;
+}
+.header h1,
+.header h2 {
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.06em;
+  font-size: clamp(38px, 4.4vw, 60px);
+}
+.header h2 {
+  font-size: clamp(32px, 3.1vw, 45px);
+}
+.header h1 span,
+.header h2 span {
+  color: #267058;
+}
+.library p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin-top: 10px;
+  font-size: 0.99rem;
+}
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: 100%;
+}
+.filters label {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+}
+.filters label svg {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+}
+.filters input,
+.filters select {
+  background: var(--white);
+  border: 1px solid #cbd1ca;
+  border-radius: 10px;
+  padding: 0 14px;
+  color: var(--ink);
+  height: 46px;
+  font-size: 0.93rem;
+}
+.filters input {
+  padding-left: 42px;
+  min-width: 0;
+  width: 234px;
+  max-width: 100%;
+}
+.filters input::placeholder {
+  color: #53625e;
+}
+.filters select {
+  cursor: pointer;
+  min-width: 136px;
+}
+.results,
+.library .resume {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-weight: 570;
+  font-size: 0.9rem;
+  margin: 0 0 18px;
+}
+.results button {
+  border: 0;
+  background: none;
+  padding: 6px;
+  font-weight: 680;
+  color: #175d48;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.card {
+  --line: #e4e5df;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d7dcd4;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--white);
+}
+.card[data-subject="Mathematics"] {
+  --wash: #f8dfcd;
+  --tone: #8c3e27;
+}
+.card[data-subject="Programming"] {
+  --wash: #dfe5fc;
+  --tone: #334885;
+}
+.card[data-subject="Science"] {
+  --wash: #d4ecdf;
+  --tone: #1a6456;
+}
+.card[data-subject="English"] {
+  --wash: #f8ebc1;
+  --tone: #79521e;
+}
+.card[data-subject="Business"] {
+  --wash: #d9ebf6;
+  --tone: #215578;
+}
+.card[data-subject="Design"] {
+  --wash: #f2dde9;
+  --tone: #79315e;
+}
+.card a:focus-visible {
+  outline-offset: -4px;
+}
+.art {
+  display: grid;
+  place-items: center;
+  height: 116px;
+  color: var(--tone);
+  background-color: var(--wash);
+  background-image: radial-gradient(#1728351a 0.8px, transparent 0.9px);
+  background-size: 13px 13px;
+}
+.art svg {
+  width: 100%;
+  height: 100px;
+  max-width: 320px;
+  transition: transform 0.25s;
+}
+.cover {
+  display: block;
+}
+.cover:hover .art svg {
+  transform: scale(1.055);
+}
+.cover h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+  font-weight: 665;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  padding: 18px 22px 14px;
+}
+.cover h3 svg {
+  transform: rotate(-45deg);
+  color: var(--tone);
+}
+.topics {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.lesson,
+.more,
+.discuss a {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 22px;
+  position: relative;
+}
+.lesson:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: var(--line);
+}
+.lesson > svg,
+.more svg,
+.action svg {
+  flex: none;
+}
+.lesson > svg {
+  color: var(--tone);
+  width: 16px;
+  transition: transform 0.18s;
+}
+.lesson:hover > svg {
+  transform: translateX(4px);
+}
+.lesson:hover,
+.discuss a:hover,
+.more:hover {
+  background: color-mix(in srgb, var(--wash) 35%, white);
+}
+.cover:hover h3,
+.lesson:hover strong {
+  color: var(--tone);
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tone);
+  font-size: 0.64rem;
+  line-height: 1.45;
+  flex-wrap: wrap;
+}
+.meta i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.info strong {
+  font-weight: 615;
+  font-size: 1.04rem;
+  letter-spacing: -0.023em;
+  line-height: 1.32;
+}
+.outcome {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 0.91rem;
+  max-width: 55ch;
+}
+.status {
+  color: #1c654d;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.more {
+  border-top: 1px solid var(--line);
+  font-size: 0.84rem;
+  font-weight: 660;
+  color: var(--tone);
+  padding-block: 13px;
+}
+.more svg {
+  width: 15px;
+}
+.empty {
+  padding: 40px;
+  text-align: center;
+  border-block: 1px solid var(--line);
+}
+.empty a,
+.back {
+  display: inline-block;
+  font-weight: 680;
+  color: #185d49;
+  margin-top: 15px;
+}
+.back {
+  margin: 0 0 32px;
+}
+.focus .card {
+  display: grid;
+  grid-template-columns: minmax(250px, 30%) 1fr;
+  grid-template-rows: auto 1fr;
+}
+.focus .art {
+  height: 154px;
+}
+.focus .art svg {
+  height: auto;
+}
+.focus .topics {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  border-left: 1px solid var(--line);
+}
+.focus .lesson {
+  flex: 1;
+  padding: 32px;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.focus .lesson:first-child:before {
+  display: none;
+}
+.focus .info {
+  flex: 1 1 285px;
+  gap: 10px;
+}
+.focus .info strong {
+  font-size: clamp(1.35rem, 2vw, 1.68rem);
+  letter-spacing: -0.04em;
+}
+.focus .meta {
+  font-size: 0.71rem;
+}
+.focus .outcome {
+  font-size: 1rem;
+}
+.action {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 0.91rem;
+  font-weight: 640;
+  padding: 13px 19px;
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+}
+.discuss {
+  grid-column: 1;
+  padding-block: 20px;
+}
+.discuss h2 {
+  font-size: 1.22rem;
+  letter-spacing: -0.04em;
+  padding: 0 22px 10px;
+  font-weight: 670;
+}
+.discuss a {
+  font-weight: 600;
+  color: var(--tone);
+  font-size: 0.93rem;
+  padding-block: 11px;
+}
+@media (max-width: 1050px) {
+  .library {
+    width: calc(100% - 64px);
+  }
+  .grid {
+    gap: 14px;
+  }
+  .cover h3,
+  .lesson,
+  .more {
+    padding-inline: 16px;
+  }
+  .lesson:before {
+    left: 16px;
+    right: 16px;
+  }
+  .art {
+    height: 100px;
+  }
+  .art svg {
+    height: 84px;
+  }
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .library {
+    width: calc(100% - 40px);
+    padding: 32px 0;
+  }
+  .header {
+    margin-bottom: 20px;
+    gap: 16px;
+  }
+  .filters,
+  .filters label {
+    flex: 1 1 auto;
+  }
+  .filters input {
+    width: 100%;
+  }
+  .filters select,
+  .filters input {
+    font-size: 1rem;
+  }
+  .focus .card {
+    display: flex;
+  }
+  .focus .lesson {
+    padding: 22px;
+    gap: 16px;
+  }
+  .focus .art {
+    height: 118px;
+  }
+  .focus .art svg {
+    height: 92px;
+  }
+  .focus .topics {
+    border: 0;
+  }
+  .discuss {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 590px) {
+  .library {
+    max-width: 460px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .filters label {
+    flex-basis: 0;
+  }
+  .filters select {
+    min-width: 0;
+    max-width: 42%;
+    padding: 0 6px;
+  }
+  .filters input {
+    padding-inline: 34px 6px;
+  }
+  .filters label svg {
+    left: 9px;
+    width: 17px;
+  }
+  .library p {
+    font-size: 0.94rem;
+  }
+  .cover h3 {
+    font-size: 1.45rem;
+  }
+  .meta {
+    font-size: 0.67rem;
+  }
+  .art {
+    height: 86px;
+  }
+  .art svg {
+    height: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art svg,
+  .lesson > svg {
+    transition: none;
+    transform: none !important;
+  }
+}

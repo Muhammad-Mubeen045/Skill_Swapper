@@ -148,6 +148,48 @@ export function Experiment({
 }) {
   const label = lesson.choices[choice];
   switch (lesson.id) {
+    case "breakeven": {
+      const cups = [11, 30, 45][choice];
+      return (
+        <>
+          <div>Rs. 85 − Rs. 55 per cup</div>
+          <progress
+            aria-label="Rent covered"
+            max={900}
+            value={Math.min(900, (cups ?? 0) * 30)}
+          />
+          <div>
+            {cups ? (
+              <>
+                {cups} cups · <mark>Rs. {cups * 30}</mark>
+              </>
+            ) : (
+              "Rent target · Rs. 900"
+            )}
+          </div>
+        </>
+      );
+    }
+    case "proximity": {
+      const inside = [10, 20, 2][choice] ?? 10;
+      return (
+        <div
+          style={{
+            display: "grid",
+            lineHeight: 1.15,
+            fontSize: "1rem",
+            textAlign: "left",
+            paddingInline: "1rem",
+            borderLeft: "3px solid #1b6551",
+          }}
+        >
+          <strong>Masala chai</strong>
+          <span style={{ marginTop: inside }}>Rs. 85</span>
+          <strong style={{ marginTop: 22 - inside }}>Kashmiri chai</strong>
+          <span style={{ marginTop: inside }}>Rs. 120</span>
+        </div>
+      );
+    }
     case "pizza":
       return (
         <div className={s.pizzas}>

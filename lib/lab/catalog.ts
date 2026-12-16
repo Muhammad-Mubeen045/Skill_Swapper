@@ -41,6 +41,16 @@ export const parts = [
 ];
 
 export const examples: Record<string, [string, string, string]> = {
+  breakeven: [
+    "Split each Rs. 85 sale into two jars. Rs. 55 replaces the ingredients, and Rs. 30 goes into the rent jar. Count how many pours fill Rs. 900.",
+    "Even if the till is full, the supplier must be paid. Ten cups contribute Rs. 300, so you need three batches of ten.",
+    "Aik cup se 30 rupay bachtay hain. 900 rupay kiraaya poora karne ke liye 30 cup bechne honge.",
+  ],
+  proximity: [
+    "Draw a box around each drink and its price, then erase the box. The larger gap between pairs should still show each group.",
+    "On a form, a label sits just above its own field. Leave more space before the next label so readers know where to type.",
+    "Jo cheezen aik saath parhni hain unhein paas rakho. Agla group shuru karne se pehle zyada jagah chhoro.",
+  ],
   pizza: [
     "Imagine folding one roti in half, then in half again. Each quarter becomes two eighths with one more fold.",
     "One pizza, eight friends. Four friends leave. How much can each of the remaining four have now?",

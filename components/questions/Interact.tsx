@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { submitPost } from "@/app/questions/actions";
-import { subjects, type Post } from "@/lib/questions/types";
+import { SubjectMark } from "../SubjectMark";
+import { subjectName, subjects, type Post } from "@/lib/questions/types";
 import s from "./board.module.css";
 
 const messages: Record<string, string> = {
@@ -22,10 +23,32 @@ const messages: Record<string, string> = {
   options: "Give two different predictions, up to 80 characters each.",
   already: "You’ve already done that.",
   invalid: "Check the fields and include enough detail to explain your idea.",
-  offline: "Connection interrupted. Check the discussion before trying again.",
+  setup: "The question board needs to be configured. Your text is still here.",
+  title:
+    "Use 12 to 150 characters for the question, excluding spaces at the ends.",
+  body: "Write at least 15 characters, including 10 characters other than spaces.",
+  offline:
+    "We couldn’t confirm this action. Check My posts before submitting again.",
 };
 
+export function Retry() {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  return (
+    <button
+      className={s.primary}
+      type="button"
+      disabled={busy}
+      onClick={() => start(() => router.refresh())}
+    >
+      {busy ? "Loading…" : "Try again"}
+    </button>
+  );
+}
+
 function useChange() {
+  const sending = useRef(false);
+  const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -34,11 +57,14 @@ function useChange() {
     payload: Record<string, string>,
     done?: () => void,
   ) {
-    if (pending) return;
+    if (pending || sending.current) return;
+    sending.current = true;
+    setStatus("");
     setMessage("");
     start(async () => {
       try {
         const result = await submitPost(kind, payload);
+        setStatus(result);
         if (
           [
             "submitted",
@@ -49,17 +75,20 @@ function useChange() {
           ].includes(result)
         ) {
           done?.();
-          router.refresh();
+          if (result !== "submitted") router.refresh();
         }
         setMessage(
           messages[result] ?? (result === "updated" ? "" : messages.offline),
         );
       } catch {
+        setStatus("offline");
         setMessage(messages.offline);
+      } finally {
+        sending.current = false;
       }
     });
   }
-  return { pending, send, message };
+  return { pending, send, message, status };
 }
 
 export function Vote({ post, login }: { post: Post; login: string | null }) {
@@ -306,7 +335,9 @@ export function Composer({
   challenge = false,
   subject = "",
   login,
+  signIn,
 }: {
+  signIn: string;
   parent?: string;
   challenge?: boolean;
   subject?: string;
@@ -316,7 +347,8 @@ export function Composer({
     parent ? "explanation" : challenge ? "challenge" : "question",
   );
   const [done, setDone] = useState(false);
-  const { pending, send, message } = useChange();
+  const [chosen, setChosen] = useState(subjectName(subject));
+  const { pending, send, message, status } = useChange();
   const [count, setCount] = useState(0);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -346,7 +378,7 @@ export function Composer({
       {login && (
         <p className={s.note}>
           <Link className={s.link} href={login} target="_blank" rel="noopener">
-            Sign in or create an account ↗
+            Sign in or create an account
           </Link>{" "}
           in a new tab, then return here to submit.
         </p>
@@ -382,14 +414,22 @@ export function Composer({
         <>
           <label>
             Subject
-            <select required defaultValue={subject} name="subject">
-              <option value="" disabled>
-                Choose a subject
-              </option>
-              {subjects.map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
+            <span className={s.choice}>
+              <SubjectMark subject={chosen ?? "Other"} />
+              <select
+                required
+                value={chosen ?? ""}
+                name="subject"
+                onChange={(e) => setChosen(subjectName(e.target.value))}
+              >
+                <option value="" disabled>
+                  Choose a subject
+                </option>
+                {subjects.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </span>
           </label>
           <label>
             Question
@@ -400,6 +440,7 @@ export function Composer({
               required
               placeholder="What are you trying to figure out?"
             />
+            <small>12–150 characters</small>
           </label>
         </>
       )}
@@ -426,7 +467,10 @@ export function Composer({
               : "Share what you’ve tried and where your reasoning gets stuck."
           }
         />
-        <small>{count} / 2,200 characters</small>
+        <small>
+          {count < 15 ? "15 characters minimum · " : ""}
+          {count} / 2,200
+        </small>
       </label>
       {style === "challenge" && (
         <fieldset>
@@ -455,22 +499,46 @@ export function Composer({
         </fieldset>
       )}
       <p className={s.note}>
-        Reviewed posts are public under an alias. Leave out names, contact
-        details and links. Approved tutors are labelled on public answers.
+        A moderator checks each {parent ? "answer" : "question"} before it
+        appears in public. You can track it in My posts. Leave out names,
+        contact details and links.
       </p>
       <div className={s.row}>
         <button className={s.primary} disabled={pending}>
           {pending ? "Sending…" : parent ? "Submit answer" : "Submit question"}
         </button>
         {!parent && (
-          <Link className={s.link} href="/questions/">
+          <Link
+            className={s.link}
+            href={chosen ? "/questions/?subject=" + chosen : "/questions/"}
+          >
             Cancel
           </Link>
         )}
       </div>
       {message && (
         <p className={s.error} role="alert">
-          {message}
+          {message}{" "}
+          {status === "forbidden" && (
+            <Link
+              className={s.link}
+              href={signIn}
+              target="_blank"
+              rel="noopener"
+            >
+              Open sign-in in a new tab ↗
+            </Link>
+          )}
+          {(status === "duplicate" || status === "offline") && (
+            <Link
+              className={s.link}
+              href="/questions/?sort=mine"
+              target="_blank"
+              rel="noopener"
+            >
+              Check My posts ↗
+            </Link>
+          )}
         </p>
       )}
     </form>

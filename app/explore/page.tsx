@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { filters, type Params } from "@/lib/questions/types";
+import { lessons } from "@/lib/pip/lessons";
+import { filters, subjectPath, type Params } from "@/lib/questions/types";
 import { getFeed } from "@/lib/questions/server";
-import { Byline, Frame, Pager, Search } from "@/components/questions/Common";
+import {
+  Byline,
+  SubjectTag,
+  Frame,
+  Pager,
+  Search,
+} from "@/components/questions/Common";
 import s from "@/components/questions/board.module.css";
 export const metadata = {
   title: "Explore tutors | Skill Swapper",
@@ -13,8 +20,9 @@ export default async function Explore({
   searchParams: Promise<Params>;
 }) {
   const f = filters(await searchParams, "tutors");
+  const lesson = lessons.find((l) => l.subject === f.discipline);
   const data = await getFeed(f);
-  const feed = data && data !== "forbidden" ? data : null;
+  const feed = typeof data === "string" ? null : data;
   return (
     <Frame>
       <header className={s.head}>
@@ -28,13 +36,16 @@ export default async function Explore({
             subject.
           </p>
         </div>
-        <Link className={s.primary} href="/questions/ask/">
+        <Link
+          className={s.primary}
+          href={subjectPath("/questions/ask/", f.discipline)}
+        >
           Ask a question →
         </Link>
       </header>
       <div className={s.grid}>
         <div className={s.main}>
-          <Search filter={f} key={f.term + f.discipline} />
+          <Search filter={f} key={JSON.stringify([f.term, f.discipline])} />
           {(f.term || f.discipline) && (
             <Link className={s.link} href="/explore/">
               Clear filters
@@ -44,7 +55,7 @@ export default async function Explore({
             <article className={s.panel} key={post.id}>
               <div className={s.between}>
                 <Byline post={post} />
-                <span className={s.tag}>{post.subject}</span>
+                <SubjectTag value={post.subject} />
               </div>
               <h2>{post.question}</h2>
               <p className={s.summary}>{post.body}</p>
@@ -66,10 +77,16 @@ export default async function Explore({
                     : "No published tutor answers yet."}
               </h2>
               <p>
-                Try three ways of explaining the same idea, from a visual
-                example to Roman Urdu.
+                {lesson
+                  ? "Compare three explanations for " +
+                    lesson.title +
+                    ", including one in Roman Urdu."
+                  : "Try three ways of explaining the same idea, from a visual example to Roman Urdu."}
               </p>
-              <Link className={s.link} href="/lab/match/">
+              <Link
+                className={s.link}
+                href={lesson ? "/lab/match/?topic=" + lesson.id : "/lab/match/"}
+              >
                 Compare explanations →
               </Link>
             </section>
@@ -95,7 +112,10 @@ export default async function Explore({
               Approved tutors can share answers, lead practice and build
               lessons.
             </p>
-            <Link className={s.link} href="/lab/studio/">
+            <Link
+              className={s.link}
+              href={lesson ? "/lab/studio/?topic=" + lesson.id : "/lab/studio/"}
+            >
               Teacher Studio →
             </Link>
           </div>

@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { accountConfig } from "@/lib/accounts/config";
 import { accountClient } from "@/lib/accounts/server";
 import { currentRole } from "@/lib/pilot-auth";
-import type { Feed, Filter } from "./types";
+import { readFeed, requestBoard } from "./service";
+import type { Filter } from "./types";
 import type { createBoard } from "./demo";
 
 const g = globalThis as typeof globalThis & {
@@ -14,27 +15,45 @@ const g = globalThis as typeof globalThis & {
 export function signInPath() {
   return accountConfig() ? "/sign-in/" : "/pilot/";
 }
+async function localBoardAllowed() {
+  const host = (await headers()).get("host") ?? "";
+  return (
+    /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host) &&
+    !process.env.SUPABASE_URL &&
+    !process.env.SUPABASE_PUBLISHABLE_KEY &&
+    !process.env.SKILL_SWAPPER_ORIGIN
+  );
+}
+
+// A new question only needs identity. A feed outage should not prevent drafting.
+export async function composerLogin() {
+  if (!accountConfig())
+    return (await localBoardAllowed()) && (await currentRole())
+      ? null
+      : signInPath();
+  try {
+    const client = await accountClient();
+    const {
+      data: { user },
+    } = await client.auth.getUser();
+    if (user?.email_confirmed_at && !user.is_anonymous) return null;
+  } catch {
+    /* The database still verifies identity on every submission. */
+  }
+  return signInPath();
+}
+
 async function call(method: "feed" | "change", args: Record<string, unknown>) {
   if (accountConfig()) {
     const client = await accountClient();
     const rpc = method === "change" ? "question_change" : "question_feed";
-    const { data, error } = await client.rpc(rpc, args);
-    if (error) {
-      if (error.code === "42501") return "forbidden";
-      console.error("Question service", error.code || "unavailable");
-      return null;
-    }
-    return data;
+    return requestBoard(method, (signal) =>
+      client.rpc(rpc, args).abortSignal(signal).retry(false),
+    );
   }
-  const host = (await headers()).get("host") ?? "";
-  if (
-    !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host) ||
-    process.env.SUPABASE_URL ||
-    process.env.SKILL_SWAPPER_ORIGIN ||
-    process.env.SUPABASE_PUBLISHABLE_KEY
-  )
-    return null;
+  if (!(await localBoardAllowed())) return "setup";
   const role = await currentRole();
+  if (!role && method === "change") return "forbidden";
   const { createBoard } = await import("./demo");
   const dir = join(process.cwd(), ".pilot-data");
   await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -57,18 +76,24 @@ async function call(method: "feed" | "change", args: Record<string, unknown>) {
     throw err;
   }
 }
-export async function getFeed(f: Filter): Promise<Feed | "forbidden" | null> {
+export async function getFeed(f: Filter) {
   try {
-    return await call("feed", {
+    const data = await call("feed", {
       mode: f.mode,
       thread: f.thread ?? null,
       term: f.term,
       discipline: f.discipline,
       page_no: f.page,
     });
+    const result = readFeed(data, f);
+    if (result === "setup")
+      console.error(
+        "Question service is not configured. Run npm run check:questions.",
+      );
+    return result;
   } catch {
     console.error("Question service unavailable");
-    return null;
+    return "offline" as const;
   }
 }
 export async function change(
@@ -76,5 +101,24 @@ export async function change(
   payload: Record<string, string>,
 ): Promise<string> {
   const result = await call("change", { kind, payload });
-  return typeof result === "string" ? result : "offline";
+  const statuses = [
+    "submitted",
+    "withdrawn",
+    "updated",
+    "reviewed",
+    "reported",
+    "slow",
+    "daily",
+    "duplicate",
+    "forbidden",
+    "privacy",
+    "options",
+    "unavailable",
+    "already",
+    "invalid",
+    "setup",
+  ];
+  return typeof result === "string" && statuses.includes(result)
+    ? result
+    : "offline";
 }
