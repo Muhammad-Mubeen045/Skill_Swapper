@@ -5,12 +5,12 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "demo": "node scripts/demo.mjs",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --import tsx --test tests/*.test.mjs",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "check:auth": "node --experimental-strip-types scripts/check-auth.mjs",
-    "check:questions": "node --experimental-strip-types scripts/check-questions.mjs",
+    "check:auth": "node --import tsx scripts/check-auth.mjs",
+    "check:questions": "node --import tsx scripts/check-questions.mjs",
     "setup:local": "node scripts/setup-local.mjs"
   },
   "dependencies": {
@@ -28,6 +28,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "tsx": "4.23.16",
     "typescript": "^5.9.0"
   },
   "engines": {

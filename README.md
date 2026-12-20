@@ -63,6 +63,8 @@ Open [Local account access](http://localhost:3000/pilot/) and use the temporary 
 
 ### Run checks
 
+Run `npm ci --include=dev` after updating the project. The checks and tests use the local `tsx` package, so they work on Node builds without built-in TypeScript support. If an older checkout reports `ERR_NO_TYPESCRIPT`, pull the latest code and reinstall the locked dependencies. Keep your existing `.env.local`.
+
 ```bash
 npm test
 npm run typecheck
@@ -160,5 +162,5 @@ Each lesson has three final problems. Finishing a round saves a completion flag 
 Guest practice uses authored problems with instant feedback. Signed-in progress is also saved to the local lab for the return challenge. Run the content and progress checks with Node.js 22.13 or newer.
 
 ```bash
-node --experimental-strip-types --test tests/pip.test.mjs
+node --import tsx --test tests/pip.test.mjs
 ```
