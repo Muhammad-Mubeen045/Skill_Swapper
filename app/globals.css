@@ -1491,3 +1491,125 @@ select:focus-visible {
 .footer-main{padding-top:32px;gap:22px}
 .footer-links{gap:12px 20px}
 }
+
+/* Account role and tutor workspace */
+.account-role-bar {
+  margin-top: 26px;
+  border: 1px solid #cbd3ca;
+  border-left: 5px solid #185d49;
+  background: #fffefa;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.account-role-bar > div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; }
+.account-role-bar span, .account-eyebrow, .tutor-application-summary > span {
+  color: #526a63;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.account-role-bar strong { font-size: 1.15rem; }
+.account-role-bar p { grid-column: 1 / -1; margin: 2px 0 0; color: var(--muted); }
+.account-role-switch {
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+  color: #185d49;
+  font-weight: 750;
+  padding: 7px 0;
+  white-space: nowrap;
+}
+.account-eyebrow { margin: 0 0 9px !important; }
+.account-empty {
+  border: 1px dashed #cbd3ca;
+  padding: 18px;
+  background: #f7f8f3;
+}
+.tutor-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, .8fr);
+  gap: 16px;
+  margin-top: 22px;
+  align-items: start;
+}
+.tutor-side-column { display: grid; gap: 16px; }
+.tutor-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.tutor-status {
+  border: 1px solid #b8c4b7;
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-size: .73rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.tutor-status-pending { background: #fff1c9; border-color: #e1c46f; color: #6c5311; }
+.tutor-status-approved { background: #dcf0d4; border-color: #9bc48d; color: #245a31; }
+.tutor-status-declined { background: #f4e1dc; border-color: #d9a69a; color: #773d34; }
+.tutor-application-summary {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.tutor-application-summary h3 { font-size: 1.45rem; margin: 5px 0 12px; }
+.tutor-application-form { margin-top: 24px; }
+.field-guidance { font-size: .82rem; margin: -2px 0 4px !important; }
+.tutor-action-list { display: grid; border-top: 1px solid var(--line); }
+.tutor-action-list a {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 11px;
+  align-items: start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tutor-action-list a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.tutor-action-list a > span { color: #185d49; font-size: .75rem; font-weight: 800; }
+.tutor-action-list div { display: grid; gap: 4px; }
+.tutor-action-list small { color: var(--muted); line-height: 1.4; }
+.tutor-action-list b { font-weight: 500; color: #185d49; }
+.tutor-readiness ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 13px; }
+.tutor-readiness li { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.tutor-readiness li span {
+  width: 25px;
+  height: 25px;
+  border: 1px solid #b7c0b7;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: .72rem;
+  font-weight: 800;
+}
+.tutor-readiness li.done { color: var(--ink); font-weight: 700; }
+.tutor-readiness li.done span { background: #185d49; border-color: #185d49; color: white; }
+.tutor-community-callout {
+  margin-top: 16px;
+  padding: clamp(23px, 4vw, 40px);
+  background: var(--ink);
+  color: white;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+}
+.tutor-community-callout > div { max-width: 700px; }
+.tutor-community-callout h2 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 400; letter-spacing: -.04em; line-height: 1; margin: 10px 0 16px; }
+.tutor-community-callout p { color: #c7d1cc; line-height: 1.55; }
+.tutor-community-callout .account-eyebrow { color: var(--accent); }
+.tutor-community-callout .button { background: var(--accent); color: var(--ink); white-space: nowrap; }
+@media (max-width: 850px) {
+  .tutor-workspace-grid { grid-template-columns: 1fr; }
+  .tutor-community-callout { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 620px) {
+  .account-role-bar { align-items: flex-start; flex-direction: column; }
+  .account-role-switch { white-space: normal; text-align: left; }
+  .tutor-panel-heading { flex-direction: column; }
+}
