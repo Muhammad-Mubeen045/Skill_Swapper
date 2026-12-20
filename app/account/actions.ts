@@ -88,6 +88,23 @@ export async function verifyEmailCode(form: FormData) {
     }
     redirect("/account/verify/?notice=verification-failed");
   }
+  if (pending.role) {
+    const profile = await client
+      .from("marketplace_profiles")
+      .select("role")
+      .eq("id", data.user.id)
+      .maybeSingle();
+    if (profile.data?.role !== pending.role) {
+      const onboarding = await client.rpc("complete_marketplace_onboarding", {
+        account_role: pending.role,
+      });
+      if (onboarding.error || onboarding.data !== true) {
+        await clearEmailCode();
+        await clearRecovery();
+        redirect("/account/?notice=account-type-review");
+      }
+    }
+  }
   await clearEmailCode();
   await clearRecovery();
   redirect("/account/?notice=email-confirmed");
@@ -168,6 +185,19 @@ export async function setRecoveredPassword(form: FormData) {
   await clearRecovery();
   await client.auth.signOut({ scope: "global" });
   redirect("/sign-in/?notice=password-updated");
+}
+
+export async function changeAccountType(form: FormData) {
+  const role = registrationRole(form.get("role"));
+  if (!role) redirect("/account/?notice=role-failed");
+  const { client } = await requireAccount(true);
+  const { data, error } = await client.rpc("complete_marketplace_onboarding", {
+    account_role: role,
+  });
+  if (error) redirect("/account/?notice=role-failed");
+  if (data !== true) redirect("/account/?notice=role-locked");
+  revalidatePath("/account/");
+  redirect("/account/?notice=role-updated");
 }
 
 export async function sendTutorApplication(form: FormData) {
