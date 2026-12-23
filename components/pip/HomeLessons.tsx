@@ -3,6 +3,7 @@ import Link from "next/link";
 import { lessons, lessonPath, type Lesson } from "@/lib/pip/lessons";
 import { Library, useProgress } from "../subjects/Library";
 import { Badge } from "../lab/Badges";
+import { Pip } from "./Pip";
 import s from "./HomeLessons.module.css";
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -91,12 +92,22 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
             </div>
             <Link className={s.note} href="/sign-in/">Sign in or create an account →</Link>
           </div>
-          <section className={s.workspace} aria-label="Learning options">
-            <h2>Find your next step</h2>
-            <Link href="/explore/"><div><strong>Explore tutors</strong><small>Discover published explanations by approved tutors.</small></div><Arrow diagonal /></Link>
-            <Link href="/lab/exam/"><div><strong>Prepare for exams</strong><small>Identify weak topics and practise under time limits.</small></div><Arrow diagonal /></Link>
-            <Link href={next(featured)}><div><strong>{count ? "Continue practice" : "Start a practice lesson"}</strong><small>{featured.title}</small></div><Arrow diagonal /></Link>
-          </section>
+          <Link className={s.scene} href={next(featured)} aria-label={"Teach Pip — " + featured.title}>
+            <Pip />
+            <span className={s.bubble}>
+              {featured.id === "pizza"
+                ? "Wait, isn’t ⅛ bigger than ¼?"
+                : featured.title + "… Can you help me?"}
+            </span>
+          </Link>
+        </div>
+      </section>
+      <section className={s.workspace} aria-label="Learning options">
+        <h2>Find your next step</h2>
+        <div className={s.workspaceLinks}>
+          <Link href="/explore/"><div><strong>Explore tutors</strong><small>Discover published explanations by approved tutors.</small></div><Arrow diagonal /></Link>
+          <Link href="/lab/exam/"><div><strong>Prepare for exams</strong><small>Identify weak topics and practise under time limits.</small></div><Arrow diagonal /></Link>
+          <Link href={next(featured)}><div><strong>{count ? "Continue practice" : "Start a practice lesson"}</strong><small>{featured.title}</small></div><Arrow diagonal /></Link>
         </div>
       </section>
       <Library home progress={progress} />

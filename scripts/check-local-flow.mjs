@@ -49,7 +49,7 @@ try {
     await delay(500);
   }
   assert.equal(Object.keys(passwords).length, 3, "Demo startup");
-  const home = await page("/"); assert.match(home.html, /Find your next step/);
+  const home = await page("/"); assert.match(home.html, /Find your next step/); assert.match(home.html, /aria-label="Teach Pip/);
   await page("/subjects/"); await page("/explore/"); await page("/request/");
   const qs = await page("/questions/");
   const thread = qs.html.match(/href="(\/questions\/[a-f0-9-]{36}\/+)"/);

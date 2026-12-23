@@ -73,20 +73,26 @@
   align-items: center;
 }
 .workspace {
-  margin: 0 0 0 clamp(20px, 5vw, 76px);
+  width: min(100% - 100px, 1220px);
+  margin: 28px auto 0;
   border: 1px solid #d7d9d1;
   background: #fff;
   border-radius: 20px;
-  padding: clamp(20px, 3vw, 36px);
+  padding: clamp(18px, 2.4vw, 28px);
   box-shadow: 0 16px 48px #183e2d0d;
 }
 .workspace h2 { margin: 0 0 16px; font-size: 1.35rem; }
-.workspace a { display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 20px 0; border-top: 1px solid #e3e6df; }
+.workspaceLinks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.workspace a { display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid #e3e6df; }
 .workspace a:hover { color: #18654e; }
 .workspace a div { display: grid; gap: 5px; min-width: 0; }
 .workspace a small { color: #52616b; line-height: 1.45; }
 .workspace a svg { flex-shrink: 0; color: #18654e; }
-@media (max-width: 760px) { .workspace { margin: 26px 0 0; } }
+@media (max-width: 1050px) { .workspace { width: calc(100% - 64px); } }
+@media (max-width: 760px) {
+  .workspace { width: min(100% - 40px, 550px); margin: 20px auto 0; }
+  .workspaceLinks { grid-template-columns: 1fr; gap: 0; }
+}
 .actions {
   gap: 30px;
   flex-wrap: wrap;
