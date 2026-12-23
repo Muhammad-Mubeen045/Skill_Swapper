@@ -1,9 +1,9 @@
 export const spaces = [
-  ["home", "My desk"],
-  ["match", "Find my teacher"],
+  ["home", "Overview"],
+  ["match", "Compare explanations"],
   ["passport", "Skill Passport"],
-  ["museum", "Mistake Museum"],
-  ["mission", "Missions"],
+  ["museum", "Common mistakes"],
+  ["mission", "Applied projects"],
   ["exam", "Exam room"],
   ["rooms", "Live practice"],
   ["studio", "Teacher Studio"],
@@ -92,3 +92,4 @@ export const examples: Record<string, [string, string, string]> = {
     "Awaaz ki bulandi amplitude se badalti hai. Frequency dugni karne se sur aik octave ooncha hota hai.",
   ],
 };
+

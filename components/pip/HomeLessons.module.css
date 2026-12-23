@@ -33,7 +33,7 @@
 }
 .copy h1 {
   margin: 0;
-  font-size: clamp(72px, 8.2vw, 114px);
+  font-size: clamp(48px, 5.7vw, 78px);
   letter-spacing: -0.069em;
   font-weight: 650;
   line-height: 0.97;
@@ -43,7 +43,7 @@
   font-weight: 400;
   letter-spacing: -0.03em;
   color: #18654e;
-  white-space: nowrap;
+  white-space: normal;
   font-size: 1.07em;
 }
 .copy h1 span {
@@ -72,6 +72,21 @@
   display: flex;
   align-items: center;
 }
+.workspace {
+  margin: 0 0 0 clamp(20px, 5vw, 76px);
+  border: 1px solid #d7d9d1;
+  background: #fff;
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 36px);
+  box-shadow: 0 16px 48px #183e2d0d;
+}
+.workspace h2 { margin: 0 0 16px; font-size: 1.35rem; }
+.workspace a { display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 20px 0; border-top: 1px solid #e3e6df; }
+.workspace a:hover { color: #18654e; }
+.workspace a div { display: grid; gap: 5px; min-width: 0; }
+.workspace a small { color: #52616b; line-height: 1.45; }
+.workspace a svg { flex-shrink: 0; color: #18654e; }
+@media (max-width: 760px) { .workspace { margin: 26px 0 0; } }
 .actions {
   gap: 30px;
   flex-wrap: wrap;
@@ -169,7 +184,7 @@
     grid-template-columns: 49% 51%;
   }
   .copy h1 {
-    font-size: 8.3vw;
+    font-size: clamp(40px, 6vw, 70px);
   }
   .bubble {
     font-size: 1.7vw;
@@ -241,7 +256,7 @@
 
 @media(min-width:761px){
  .wrap{grid-template-columns:54% 46%;padding-block:34px}
- .copy h1{font-size:clamp(64px,6.5vw,92px)}
+ .copy h1{font-size:clamp(44px,5.6vw,78px)}
  .lede{margin-block:22px;max-width:450px}
  .bubble{font-size:clamp(13px,1.38vw,20px)}
  .scene{max-width:525px;margin:-2% 0;justify-self:center;width:100%}
@@ -255,3 +270,4 @@
  .lede{margin:16px 0}
  .note{font-size:.8rem}
 }
+

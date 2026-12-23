@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { accountClient } from "@/lib/accounts/server";
 import { Brand } from "@/components/Brand";
-import { accountConfig } from "@/lib/accounts/config";
+import { accountConfig, localDemoEnabled } from "@/lib/accounts/config";
+import { SubmitButton } from "@/components/SubmitButton";
 import { registerAccount, requestSignInCode, signInAccount } from "@/app/account/actions";
 
 export const metadata: Metadata = {
@@ -60,7 +61,7 @@ export default async function SignInPage({ searchParams }: {
                 <form action={requestSignInCode} className="pilot-form">
                   <h2>Sign in with an email code</h2>
                   <label>Email<input type="email" name="email" maxLength={254} autoComplete="email" required /></label>
-                  <button className="button button-dark" type="submit">Email me a code</button>
+                  <SubmitButton pendingText="Requesting code…">Email me a code</SubmitButton>
                   <Link href="/sign-in/?method=password">Use a password</Link>
                   <Link href="#register">New here? Create an account</Link>
                 </form>
@@ -69,7 +70,7 @@ export default async function SignInPage({ searchParams }: {
                   <h2>Sign in</h2>
                   <label>Email<input type="email" name="email" maxLength={254} autoComplete="email" required /></label>
                   <label>Password<input type="password" name="password" maxLength={72} autoComplete="current-password" required /></label>
-                  <button className="button button-dark" type="submit">Sign in</button>
+                  <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
                   <Link href="/sign-in/?method=code">Use an email code instead</Link>
                   <Link href="/account/reset/">Forgot password?</Link>
                 </form>
@@ -83,10 +84,10 @@ export default async function SignInPage({ searchParams }: {
                   </select>
                 </label>
                 <label>Email<input type="email" name="email" maxLength={254} autoComplete="email" required /></label>
-                <button className="button button-dark" type="submit">Send verification code</button>
+                <SubmitButton pendingText="Requesting code…">Send verification code</SubmitButton>
               </form>
             </div>
-          ) : (
+          ) : localDemoEnabled() ? (
             <>
               <p className="login-intro">Use the learner, tutor or admin password from your local demo.</p>
               <div className="account-actions">
@@ -94,9 +95,15 @@ export default async function SignInPage({ searchParams }: {
                 <Link className="login-explore" href="/request">Draft a learning request</Link>
               </div>
             </>
+          ) : (
+            <>
+              <p className="pilot-notice" role="status">Account services are currently unavailable. Registration and sign-in will return when the connection is restored.</p>
+              <Link className="button button-dark" href="/questions/">Browse community questions</Link>
+            </>
           )}
         </div>
       </section>
     </main>
   );
 }
+

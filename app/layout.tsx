@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Skill Swapper | Questions, lessons and live practice",
   description:
-    "Ask questions, compare explanations from tutors and practise with Pip.",
+    "Exchange knowledge, find tutor explanations, ask questions and build practical skills.",
 };
 
 export default function RootLayout({
@@ -20,3 +20,4 @@ export default function RootLayout({
     </html>
   );
 }
+

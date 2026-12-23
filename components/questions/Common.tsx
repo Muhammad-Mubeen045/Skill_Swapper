@@ -33,7 +33,7 @@ export function Unavailable({ reason }: { reason: Failure }) {
         <h1>We couldn’t load this discussion.</h1>
         <p>
           {reason === "setup"
-            ? "The question board needs to be connected to the project."
+            ? "Community questions are temporarily unavailable. Please try again later."
             : reason === "slow"
               ? "Please wait a minute before trying again."
               : reason === "forbidden"
@@ -244,3 +244,4 @@ export function ChallengeAside({ filter }: { filter: Filter }) {
     </aside>
   );
 }
+

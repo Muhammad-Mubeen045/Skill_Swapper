@@ -18,10 +18,10 @@ import s from "./lab.module.css";
 const labels: Record<Space, [string, string]> = {
   home: [
     "Your learning lab",
-    "Start with a question, end with something you can teach.",
+    "Build skills through explanations, exercises and collaborative practice.",
   ],
   match: [
-    "Which one clicks?",
+    "Compare explanations",
     "Try three explanations of the same idea before you see who wrote them.",
   ],
   passport: [
@@ -29,12 +29,12 @@ const labels: Record<Space, [string, string]> = {
     "Your practice, return challenges and reviewed work in one place.",
   ],
   museum: [
-    "Mistake Museum",
-    "See a familiar mistake? Catch the part where the reasoning went sideways.",
+    "Common mistakes",
+    "Identify errors in worked examples and improve your reasoning.",
   ],
   mission: [
-    "The campus café",
-    "Test a menu, set a price and build the opening plan together.",
+    "Applied project: campus café",
+    "Apply finance, programming, design and writing skills to a shared project.",
   ],
   exam: ["Exam room", "Find the gaps, make a plan and take a fresh mock test."],
   rooms: [
@@ -79,7 +79,7 @@ function Home({ done }: { done: string[] }) {
               ? "Teaching desk"
               : count
                 ? "Welcome back"
-                : "Meet your study partner"}
+                : "Study and practice"}
           </span>
           <h1>
             {coach ? "What needs" : "Your learning"}
@@ -93,8 +93,8 @@ function Home({ done }: { done: string[] }) {
                 ? due +
                   " return challenges ready. See what you remember without hints."
                 : count === lessons.length
-                  ? "You’ve taught every topic. Try a new round or build the campus café."
-                  : "Try teaching Pip a tricky idea, then swap seats to see if it stuck."}
+                  ? "You’ve completed every topic. Review a lesson or try an applied project."
+                  : "Explore a topic, compare explanations and check your understanding."}
           </p>
           <div className={s.row}>
             <Link className={s.go} href={path(first)}>
@@ -111,7 +111,7 @@ function Home({ done }: { done: string[] }) {
               className={s.text}
               href={coach ? path("rooms") : lessonPath(next)}
             >
-              {coach ? "Host a round" : "Teach Pip"}
+              {coach ? "Host a round" : "Start practice"}
             </Link>
           </div>
         </div>
@@ -359,3 +359,4 @@ export function Lab({
     </Desk.Provider>
   );
 }
+

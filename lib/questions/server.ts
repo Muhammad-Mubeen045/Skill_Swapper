@@ -2,7 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { accountConfig } from "@/lib/accounts/config";
+import { accountConfig, localDemoEnabled } from "@/lib/accounts/config";
 import { accountClient } from "@/lib/accounts/server";
 import { currentRole } from "@/lib/pilot-auth";
 import { readFeed, requestBoard } from "./service";
@@ -13,15 +13,13 @@ const g = globalThis as typeof globalThis & {
   skillBoard?: ReturnType<typeof createBoard>;
 };
 export function signInPath() {
-  return accountConfig() ? "/sign-in/" : "/pilot/";
+  return localDemoEnabled() ? "/pilot/" : "/sign-in/";
 }
 async function localBoardAllowed() {
   const host = (await headers()).get("host") ?? "";
   return (
     /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host) &&
-    !process.env.SUPABASE_URL &&
-    !process.env.SUPABASE_PUBLISHABLE_KEY &&
-    !process.env.SKILL_SWAPPER_ORIGIN
+    localDemoEnabled()
   );
 }
 
@@ -122,3 +120,4 @@ export async function change(
     ? result
     : "offline";
 }
+

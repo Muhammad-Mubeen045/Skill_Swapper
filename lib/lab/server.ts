@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, realpathSync, statSync } from "node:fs";
 import { join, isAbsolute, sep } from "node:path";
 import { headers } from "next/headers";
-import { accountConfig } from "../accounts/config";
+import { accountConfig, localDemoEnabled } from "../accounts/config";
 import { accountClient } from "../accounts/server";
 import { currentRole } from "../pilot-auth";
 import { lessons } from "../pip/lessons";
@@ -99,10 +99,7 @@ export async function labSession() {
     }
   } else if (
     !local ||
-    (!config &&
-      (process.env.SUPABASE_URL ||
-        process.env.SKILL_SWAPPER_ORIGIN ||
-        process.env.SUPABASE_PUBLISHABLE_KEY)) ||
+    (!config && !localDemoEnabled()) ||
     (config && config.origin !== "http://" + host)
   )
     return null;
@@ -116,3 +113,4 @@ export async function labSession() {
     demo,
   };
 }
+

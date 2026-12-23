@@ -3,7 +3,6 @@ import Link from "next/link";
 import { lessons, lessonPath, type Lesson } from "@/lib/pip/lessons";
 import { Library, useProgress } from "../subjects/Library";
 import { Badge } from "../lab/Badges";
-import { Pip } from "./Pip";
 import s from "./HomeLessons.module.css";
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -59,12 +58,12 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
               {count ? "Welcome back" : "The learning community"}
             </p>
             <h1>
-              Learn by
+              Learn together.
               <br />
               <em>
-                asking{" "}
+                Share{" "}
                 <span>
-                  why.
+                  skills.
                   <svg aria-hidden="true" viewBox="0 0 160 24" fill="none">
                     <path
                       d="M4 19Q60 0 155 10Q88 10 46 20"
@@ -78,8 +77,8 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
               </em>
             </h1>
             <p className={s.lede}>
-              Ask students and tutors a question, test a theory, or teach Pip
-              how to solve a problem.
+              Connect with learners and tutors, find clear explanations, and
+              build confidence through structured practice.
             </p>
             <div className={s.actions}>
               <Link className={s.start} href="/questions/ask/">
@@ -90,22 +89,14 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
                 {count ? "Next lesson" : "Browse subjects"} <Arrow diagonal />
               </Link>
             </div>
-            <p className={s.note}>
-              Pip makes a mistake. Can you explain the fix?
-            </p>
+            <Link className={s.note} href="/sign-in/">Sign in or create an account →</Link>
           </div>
-          <Link
-            className={s.scene}
-            href={next(featured)}
-            aria-label={"Teach Pip — " + featured.title}
-          >
-            <Pip />
-            <span className={s.bubble}>
-              {featured.id === "pizza"
-                ? "Wait, isn’t ⅛ bigger than ¼?"
-                : featured.title + "… Can you help me?"}
-            </span>
-          </Link>
+          <section className={s.workspace} aria-label="Learning options">
+            <h2>Find your next step</h2>
+            <Link href="/explore/"><div><strong>Explore tutors</strong><small>Discover published explanations by approved tutors.</small></div><Arrow diagonal /></Link>
+            <Link href="/lab/exam/"><div><strong>Prepare for exams</strong><small>Identify weak topics and practise under time limits.</small></div><Arrow diagonal /></Link>
+            <Link href={next(featured)}><div><strong>{count ? "Continue practice" : "Start a practice lesson"}</strong><small>{featured.title}</small></div><Arrow diagonal /></Link>
+          </section>
         </div>
       </section>
       <Library home progress={progress} />
@@ -129,7 +120,7 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
           <Link href="/lab/mission/">
             <Badge kind="mission" />
             <div>
-              <small>COLLABORATE</small>Build a campus café
+              <small>COLLABORATE</small>Work on an applied project
             </div>
             <Arrow diagonal />
           </Link>
@@ -138,3 +129,4 @@ export function HomeLessons({ children }: { children: React.ReactNode }) {
     </>
   );
 }
+

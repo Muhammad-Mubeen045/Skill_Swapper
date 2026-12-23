@@ -114,14 +114,14 @@ export async function signInAccount(form: FormData) {
   const email = field(form, "email");
   const password = passwordField(form);
   if (!validEmail(email) || !password || Buffer.byteLength(password) > 72) {
-    redirect("/sign-in/?notice=sign-in-failed");
+    redirect("/sign-in/?method=password&notice=sign-in-failed");
   }
   const client = await accountClient(true);
   const { data, error } = await client.auth.signInWithPassword({ email, password });
-  if (error?.status === 429) redirect("/sign-in/?notice=too-many-attempts");
+  if (error?.status === 429) redirect("/sign-in/?method=password&notice=too-many-attempts");
   if (error || !data.session || !data.user?.email_confirmed_at) {
     if (data.session) await client.auth.signOut({ scope: "local" });
-    redirect("/sign-in/?notice=sign-in-failed");
+    redirect("/sign-in/?method=password&notice=sign-in-failed");
   }
   await clearEmailCode();
   await clearRecovery();
@@ -284,3 +284,4 @@ export async function verifyAuthenticator(form: FormData) {
   if (result.error) redirect("/account/security/?notice=invalid-code");
   redirect("/takeoveradmin/");
 }
+

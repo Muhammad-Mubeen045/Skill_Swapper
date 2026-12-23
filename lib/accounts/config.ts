@@ -1,3 +1,12 @@
+export function hasAccountSettings() {
+  return [process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY,
+    process.env.SKILL_SWAPPER_ORIGIN, process.env.ACCOUNT_RECOVERY_SECRET].some(Boolean);
+}
+
+export function localDemoEnabled() {
+  return process.env.NODE_ENV === "development" && !hasAccountSettings();
+}
+
 export function accountConfig() {
   const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SKILL_SWAPPER_ORIGIN, ACCOUNT_RECOVERY_SECRET } = process.env;
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_") ||
@@ -22,3 +31,4 @@ export function accountConfig() {
     return null;
   }
 }
+

@@ -5,6 +5,7 @@ import { AccountShell } from "@/components/AccountShell";
 import { accountConfig } from "@/lib/accounts/config";
 import { pendingEmailCode } from "@/lib/accounts/email-code";
 import { resendEmailCode, verifyEmailCode } from "../actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -40,14 +41,15 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
           <label>Email verification code
             <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={32} spellCheck={false} required />
           </label>
-          <button type="submit" className="button button-dark">Verify and continue</button>
+          <SubmitButton pendingText="Verifying…">Verify and continue</SubmitButton>
         </form>
         <p>Paste the entire code, including any leading zeros.</p>
         <form action={resendEmailCode}>
-          <button type="submit" className="button">Resend code</button>
+          <SubmitButton pendingText="Requesting code…">Resend code</SubmitButton>
         </form>
         <Link href={pending.role ? "/sign-in/#register" : "/sign-in/?method=code"}>Use a different email</Link>
       </section>
     </AccountShell>
   );
 }
+

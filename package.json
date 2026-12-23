@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "check:auth": "node --import tsx scripts/check-auth.mjs",
     "check:questions": "node --import tsx scripts/check-questions.mjs",
+    "check:local": "node --import tsx scripts/check-local-flow.mjs",
     "setup:local": "node scripts/setup-local.mjs"
   },
   "dependencies": {
@@ -35,3 +36,4 @@
     "node": ">=22.13.0"
   }
 }
+

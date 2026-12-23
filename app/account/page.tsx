@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AccountShell } from "@/components/AccountShell";
 import { requireAccount } from "@/lib/accounts/server";
 import { subjects } from "@/lib/questions/types";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   changeAccountType,
   createLearningRequest,
@@ -22,7 +23,7 @@ const notices: Record<string, string> = {
   "account-type-review": "Your email is confirmed, but we could not finish your account type. Choose the correct account type below.",
   "role-updated": "Your account workspace has been updated.",
   "role-locked": "This account type cannot be changed after marketplace activity has started.",
-  "role-failed": "We could not update your account type. Apply the latest database migration and try again.",
+  "role-failed": "We could not update your account type. Please try again later.",
   "invalid-application": "Enter a subject and at least 20 characters about your teaching experience.",
   "application-failed": "Could not submit this application. Check whether you’ve already applied.",
   "application-sent": "Your tutor profile is now awaiting review.",
@@ -42,7 +43,7 @@ const applicationLabels = {
   },
   declined: {
     label: "Review completed",
-    copy: "This version was not approved. Keep your account details accurate; an improved resubmission flow will be available here.",
+    copy: "Your tutor application was not approved. You can still participate in community discussions.",
   },
 } as const;
 
@@ -110,9 +111,9 @@ export default async function AccountPage({
         <Link className="text-link" href={role === "tutor" ? "/questions/?sort=open" : "/questions/?sort=mine"}>
           {role === "tutor" ? "Questions to answer" : "My questions and answers"}
         </Link>
-        <Link className="text-link" href="/questions/?sort=mine">
+        {role === "tutor" && <Link className="text-link" href="/questions/?sort=mine">
           My contributions
-        </Link>
+        </Link>}
         <Link className="text-link" href="/lab/rooms/">
           Live practice
         </Link>
@@ -128,12 +129,19 @@ export default async function AccountPage({
           Open admin dashboard
         </Link>
       )}
-      {(!role || requests.error || application.error) && (
+      {(profile.error || requests.error || application.error) && (
         <p className="pilot-notice" role="alert">
-          Your account data could not be loaded. Check the database setup and
-          try again.
+          Your account data could not be loaded. Please try again later.
         </p>
       )}
+      {!role && !profile.error && <section className="pilot-panel">
+        <h2>Complete your account</h2>
+        <p>Choose the workspace that matches how you want to use Skill Swapper.</p>
+        <form className="pilot-form" action={changeAccountType}>
+          <label>Account type<select name="role" required><option value="learner">Learner</option><option value="tutor">Tutor</option></select></label>
+          <SubmitButton>Continue</SubmitButton>
+        </form>
+      </section>}
 
       {role && (
         <section className="account-role-bar" aria-label="Account type">
@@ -206,15 +214,13 @@ export default async function AccountPage({
                   step={1}
                 />
               </label>
-              <button className="button button-dark" type="submit">
-                Save request
-              </button>
+              <SubmitButton>Save request</SubmitButton>
             </form>
           </section>
           <section className="pilot-panel">
             <p className="account-eyebrow">YOUR REQUESTS</p>
             <h2>Learning briefs</h2>
-            <p>Only you can see these drafts. Tutor offers and booking will appear here as they are introduced.</p>
+            <p>Only you can see these saved requests. They do not create a booking or process payment.</p>
             {requests.data?.length ? (
               requests.data.map((request) => (
                 <article className="pilot-row" key={request.id}>
@@ -296,9 +302,7 @@ export default async function AccountPage({
                     <p className="field-guidance">
                       Do not include a phone number, email address or external payment details.
                     </p>
-                    <button className="button button-dark" type="submit">
-                      Submit tutor profile
-                    </button>
+                    <SubmitButton>Submit tutor profile</SubmitButton>
                   </form>
                 </>
               )}
@@ -307,7 +311,7 @@ export default async function AccountPage({
             <aside className="tutor-side-column" aria-label="Tutor tools">
               <section className="pilot-panel">
                 <p className="account-eyebrow">TEACHING DESK</p>
-                <h2>Useful work, right now</h2>
+                <h2>Teaching tools</h2>
                 <div className="tutor-action-list">
                   <Link href="/questions/?sort=open">
                     <span>01</span>
@@ -354,8 +358,7 @@ export default async function AccountPage({
 
           <section className="tutor-community-callout">
             <div>
-              <p className="account-eyebrow">PUBLIC PROOF OF SKILL</p>
-              <h2>Let learners meet your thinking before they book you.</h2>
+              <h2>Help learners understand difficult topics</h2>
               <p>
                 Thoughtful answers build a visible teaching record. Choose one
                 unanswered question and make the difficult part feel simple.
@@ -370,3 +373,4 @@ export default async function AccountPage({
     </AccountShell>
   );
 }
+
